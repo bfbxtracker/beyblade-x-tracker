@@ -537,8 +537,8 @@ h1,h2,h3,h4,h5,h6,.brand,.hero-kicker,.stat-value{font-family:Inter,Arial,Helvet
 .bx-third-place{display:block;border:0;padding:0;margin:16px 0 10px;min-width:0}
 .bx-third-place-heading{position:relative;margin:0 0 9px;padding-left:11px;color:#e9e2ef;font-size:13px;font-weight:800;text-transform:none}
 .bx-third-place-heading:before{content:"";position:absolute;left:0;top:1px;bottom:1px;width:4px;background:#43bdf2;transform:skew(-12deg)}
-.bx-third-place-result{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;min-height:44px;padding:9px 11px;border:1px solid #40305c;border-left:2px solid #35d99a;border-radius:3px;background:#17112a;color:#f1eafa}
-.bx-third-place-player{min-width:0;color:#ff3d9a;font-size:12px;font-weight:700;overflow-wrap:anywhere}
+.bx-third-place-result{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:11px 13px;border:1px solid rgba(67,190,198,.78);border-left:4px solid #43BEC6;border-radius:8px;background:linear-gradient(110deg,rgba(67,190,198,.19),rgba(17,34,49,.96) 58%,rgba(11,20,30,.98));color:#effcff;box-shadow:inset 0 0 18px rgba(67,190,198,.10),0 0 12px rgba(67,190,198,.22),0 0 24px rgba(67,190,198,.10)}
+.bx-third-place-player{min-width:0;color:#7de5ed;font-size:13px;font-weight:850;overflow-wrap:anywhere;text-shadow:0 0 9px rgba(67,190,198,.38)}
 .bx-third-place-real-name{margin-left:5px;color:#a99bbd;font-size:10px;font-weight:400;font-style:normal}
 .bx-third-place-star{display:inline-block;margin-right:5px;color:#ffc83d;font-size:14px;line-height:1;text-shadow:0 0 7px rgba(255,200,61,.35);vertical-align:-1px}
 .bx-third-place-score{color:#eee8f7;font-size:13px;font-weight:800;text-align:center;white-space:nowrap}
@@ -550,7 +550,7 @@ h1,h2,h3,h4,h5,h6,.brand,.hero-kicker,.stat-value{font-family:Inter,Arial,Helvet
 .bx-third-place-editor input{flex:1;min-width:0;background:#090712;color:#effafa;border:1px solid #40305c;border-radius:3px;padding:8px;font-size:11px}
 .bx-third-place-editor select{width:100%;min-width:0;background:#090712;color:#effafa;border:1px solid #40305c;border-radius:3px;padding:8px;font-size:11px}
 .bx-third-place-editor button{min-height:32px;padding:5px 12px}
-@media(max-width:520px){.bx-third-place-result{grid-template-columns:minmax(0,1fr) auto;gap:7px}.bx-third-place-opponent{grid-column:1/-1;text-align:left;padding-left:1px}}
+@media(max-width:520px){.bx-third-place-result{gap:8px;padding:10px}.bx-third-place-score{flex:0 0 auto}}
 @media(max-width:600px){.bx-bracket-head{align-items:flex-start;flex-wrap:wrap}.bx-bracket-tree{gap:15px}.bx-bracket-round{flex-basis:155px;min-width:155px}.bx-champion h2{font-size:20px}}
 
 
@@ -2057,14 +2057,15 @@ function renderTournamentTab(){
    const thirdWinner=thirdMatch?winnerOf(thirdMatch):null;
    const thirdLoser=thirdMatch?loserOf(thirdMatch):null;
    const savedThirdPlayer=data.players.find(p=>p.id===thirdPlacePlayerId)||null;
-   const thirdWinnerName=savedThirdPlayer?pName(savedThirdPlayer.id):(thirdPlaceName||pName(thirdWinner));
-   const thirdWinnerRealName=String(savedThirdPlayer?.viewer_name||'').trim();
+   const actualThirdPlayer=data.players.find(p=>p.id===thirdWinner)||savedThirdPlayer;
+   const thirdWinnerName=thirdWinner?pName(thirdWinner):(savedThirdPlayer?pName(savedThirdPlayer.id):thirdPlaceName);
+   const thirdWinnerRealName=String(actualThirdPlayer?.viewer_name||'').trim();
    const thirdWinnerScore=thirdWinner?(thirdWinner===thirdMatch.player1_id?thirdMatch.player1_points:thirdMatch.player2_points):null;
    const thirdLoserScore=thirdWinner?(thirdWinner===thirdMatch.player1_id?thirdMatch.player2_points:thirdMatch.player1_points):null;
    {
     const selectedThirdPlayer=thirdPlacePlayerId||'';
     const thirdPlayerOptions='<option value="">Choose an existing Blader (optional)</option>'+entries.map(e=>'<option value="'+E(e.player_id)+'" '+(e.player_id===selectedThirdPlayer?'selected':'')+'>'+E(playerOptionLabel(data.players.find(p=>p.id===e.player_id)||{name:pName(e.player_id)}))+'</option>').join('');
-    out+='<section class="bx-third-place"><h3 class="bx-third-place-heading">Third place</h3>'+(((isSuperAdmin||isSinanContentAdmin)&&viewAs==='admin')?'<form class="bx-third-place-editor" data-third-place-form data-tournament-id="'+E(id)+'"><label for="thirdPlacePlayerSelect">Select an existing Blader</label><select id="thirdPlacePlayerSelect" name="third_place_player_id">'+thirdPlayerOptions+'</select><label for="thirdPlaceNameInput">Or enter a name manually</label><div><input id="thirdPlaceNameInput" name="third_place_name" type="text" maxlength="80" placeholder="Enter third-place Blader name" value="'+(selectedThirdPlayer?'':E(thirdPlaceName))+'"><button class="primary" type="submit">Save</button></div></form>':'')+'<div class="bx-third-place-result">'+(thirdWinnerName?'<strong class="bx-third-place-player"><span class="bx-third-place-star" aria-hidden="true">★</span>'+E(thirdWinnerName)+(thirdWinnerRealName?'<small class="bx-third-place-real-name">('+E(thirdWinnerRealName)+')</small>':'')+'</strong>':'<span class="bx-third-place-pending">Third-place Blader</span>')+(thirdWinner&&thirdLoser?'<strong class="bx-third-place-score">'+E(thirdWinnerScore)+'–'+E(thirdLoserScore)+'</strong><span class="bx-third-place-opponent">'+E(pName(thirdLoser))+'</span>':(thirdMatch?'<strong class="bx-third-place-score">'+E(thirdMatch.player1_points)+'–'+E(thirdMatch.player2_points)+'</strong><span class="bx-third-place-opponent">'+E(pName(thirdMatch.player2_id))+'</span>':''))+'</div></section>';
+    out+='<section class="bx-third-place"><h3 class="bx-third-place-heading">Third place</h3>'+(((isSuperAdmin||isSinanContentAdmin)&&viewAs==='admin')?'<form class="bx-third-place-editor" data-third-place-form data-tournament-id="'+E(id)+'"><label for="thirdPlacePlayerSelect">Select an existing Blader</label><select id="thirdPlacePlayerSelect" name="third_place_player_id">'+thirdPlayerOptions+'</select><label for="thirdPlaceNameInput">Or enter a name manually</label><div><input id="thirdPlaceNameInput" name="third_place_name" type="text" maxlength="80" placeholder="Enter third-place Blader name" value="'+(selectedThirdPlayer?'':E(thirdPlaceName))+'"><button class="primary" type="submit">Save</button></div></form>':'')+'<div class="bx-third-place-result">'+(thirdWinnerName?'<strong class="bx-third-place-player"><span class="bx-third-place-star" aria-hidden="true">★</span>'+E(thirdWinnerName)+(thirdWinnerRealName?'<small class="bx-third-place-real-name">('+E(thirdWinnerRealName)+')</small>':'')+'</strong>':'<span class="bx-third-place-pending">Third-place Blader</span>')+(thirdWinner?'<strong class="bx-third-place-score">'+E(thirdWinnerScore)+'–'+E(thirdLoserScore)+'</strong>':'')+'</div></section>';
    }
   }else{
    const rankedBladers=entries.map((e,index)=>({entry:e,index,stats:stats.find(z=>z.id===e.player_id)||{played:0,w:0,l:0,points:0}})).sort((a,b)=>Number(b.stats.points||0)-Number(a.stats.points||0)||Number(b.stats.w||0)-Number(a.stats.w||0)||a.index-b.index);
