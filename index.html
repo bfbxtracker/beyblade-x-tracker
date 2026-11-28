@@ -1034,6 +1034,41 @@ h1,h2,h3,h4,h5,h6,.brand,.hero-kicker,.stat-value{font-family:Inter,Arial,Helvet
 .bx-deck-visibility-controls .bx-own-deck-visibility.is-off:before{left:5px}
 .bx-deck-visibility-controls .bx-own-deck-visibility.is-on:before{left:calc(100% - 18px)}
 
+/* Mobile standings mode selector: compact two-column blue tabs */
+@media(max-width:650px){
+ #mainStandingsMode{
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  gap:8px!important;
+  margin:12px 0 14px!important;
+  width:100%;
+ }
+ #mainStandingsMode button{
+  flex:1 1 0!important;
+  min-width:0!important;
+  min-height:46px!important;
+  height:46px!important;
+  padding:7px 5px!important;
+  border:1px solid #7DC8F7!important;
+  border-radius:8px!important;
+  background:#7DC8F7!important;
+  color:#06131b!important;
+  font-size:12px!important;
+  line-height:1.2!important;
+  font-weight:900!important;
+  white-space:normal!important;
+  box-shadow:0 2px 8px rgba(125,200,247,.16)!important;
+ }
+ #mainStandingsMode button.active{
+  background:#43BEC6!important;
+  background-color:#43BEC6!important;
+  border-color:#43BEC6!important;
+  color:#041719!important;
+  box-shadow:0 0 12px rgba(67,190,198,.28)!important;
+ }
+}
+
 /* Player Directory: clearer Blader names and slightly larger avatars. */
 #playersDirectory .player-link{font-size:14px;font-weight:850;letter-spacing:.1px}
 #playersDirectory td{vertical-align:middle}
