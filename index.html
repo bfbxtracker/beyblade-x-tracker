@@ -1775,9 +1775,8 @@ function renderMainTournamentStandings(){
   Number(x.win_margin)||0,(Number(x.point_diff)||0)>0?'+'+Number(x.point_diff):Number(x.point_diff)||0,'<span class="bx-total-points">'+(Number(x.points)||0)+'</span>'
  ]))):'<div class="empty">No players have been registered in this tournament yet.</div>';
 }
-let activeTableHeaders=[];
-function table(headers,rows){if(!rows.length)return '<div class="empty">No records yet.</div>';const previous=activeTableHeaders;activeTableHeaders=headers;const body=rows.join('');activeTableHeaders=previous;return `<div class="table-scroll"><table><thead><tr>${headers.map(h=>`<th>${E(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;}
-function row(cells){return '<tr>'+cells.map((c,i)=>'<td data-label="'+E(String(activeTableHeaders[i]??''))+'">'+c+'</td>').join('')+'</tr>';}
+function table(headers,rows){if(!rows.length)return '<div class="empty">No records yet.</div>';const body=rows.map(r=>{let i=0;return String(r).replace(/<td>/g,()=>'<td data-label="'+E(String(headers[i++]??''))+'">');}).join('');return `<div class="table-scroll"><table><thead><tr>${headers.map(h=>`<th>${E(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;}
+function row(cells){return '<tr>'+cells.map(c=>'<td>'+c+'</td>').join('')+'</tr>';}
 function playerOptionLabel(x){const realName=String(x?.viewer_name||'').trim();return String(x?.name||'Unknown player')+(realName?' ('+realName+')':'');}
 function options(id,items,emptyLabel,selected=null){const el=$(id),old=selected===null?el.value:selected;el.innerHTML=`<option value="">${E(emptyLabel)}</option>`+items.map(x=>`<option value="${E(x.id)}">${E(items===data.players?playerOptionLabel(x):x.name)}</option>`).join('');if(items.some(x=>x.id===old))el.value=old;}
 function playerNameMarkup(id,name){const p=data.players.find(x=>x.id===id),realName=String(p?.viewer_name||'').trim();return '<span class="bx-player-name-inline"><strong class="player-blader-name">'+E(name||p?.name||'Unknown player')+'</strong>'+(realName?' <small class="player-real-name">('+E(realName)+')</small>':'')+'</span>';}
