@@ -1540,6 +1540,7 @@ const data={players:[],combos:[],tournaments:[],matches:[],scoring:[],tournament
 let publicTournamentStandings=[],publicTournamentList=[],selectedPublicTournamentId='';
 let publicYearlyStandings=[],selectedPublicRankingMode='yearly',selectedPublicRankingYear=new Date().getFullYear();
 let session=null,isAdmin=false,isSuperAdmin=false,isViewer=false,isSinanContentAdmin=false,currentView='overview',busy=false,publicSummary=null,viewAs='admin',deckImagesVisible=false;
+let profileReturnState=null;
 const keys=['players','combos','tournaments','matches','scoring'];
 // BeybladeHub blade catalogue (names and image asset codes from its public Blade database).
 
@@ -1656,11 +1657,11 @@ async function loadPublishedTournamentStandings(){
 }
 async function openPublicBladerProfile(id){
  const host=$('playerProfileContent');if(!host)return;
+ if(currentView!=='playerProfile'&&!window.bfbxRestoringNavigation)profileReturnState=captureNavigationTarget();
  host.innerHTML='<div class="empty">Loading Blader profile…</div>';
  window.bfbxCurrentProfileId=id;
+ $('backToPlayers').textContent=profileReturnLabel();
  setView('playerProfile');
- $('backToPlayers').textContent='← Back to Standings';
- $('backToPlayers').onclick=()=>{window.bfbxCurrentProfileId=null;setView('rankings');};
  const {data:profile,error}=await sb.rpc('get_public_blader_profile',{p_player_id:id});
  if(error||!profile?.player){host.innerHTML='<div class="empty">This verified Blader profile is unavailable.</div>';return;}
  const p=profile.player,st=profile.stats||{},matches=Array.isArray(profile.matches)?profile.matches:[],tournaments=Array.isArray(profile.tournaments)?profile.tournaments:[];
@@ -1736,7 +1737,10 @@ function bracketPlayerButton(id){
 }
 
 function openPlayerProfile(id){
- const p=data.players.find(x=>x.id===id);if(!p)return;window.bfbxCurrentProfileId=id;
+ const p=data.players.find(x=>x.id===id);if(!p)return;
+ if(currentView!=='playerProfile'&&!window.bfbxRestoringNavigation)profileReturnState=captureNavigationTarget();
+ window.bfbxCurrentProfileId=id;
+ $('backToPlayers').textContent=profileReturnLabel();
  const st=winStats().find(x=>x.id===id)||{played:0,w:0,l:0,d:0,points:0,against:0,rate:0,diff:0};
  const ranking=winStats().findIndex(x=>x.id===id)+1;
  const played=data.matches.filter(m=>!m.is_scheduled&&(m.player1_id===id||m.player2_id===id)).sort((a,b)=>(b.match_date||'').localeCompare(a.match_date||''));
@@ -1757,7 +1761,6 @@ function openPlayerProfile(id){
  '<section class="my-profile-section"><h3>Finishes</h3><div class="finish-count-grid">'+(finishes.size?[...finishes.entries()].map(([name,count])=>'<div class="finish-count-card"><b>'+count+'</b><span>'+E(name)+'</span><small>recorded matches</small></div>').join(''):'<div class="empty">No finish types recorded.</div>')+'</div></section>'+
  '<details class="my-profile-section profile-match-details"><summary>Match by match <span class="profile-match-count">View history</span></summary><div class="profile-match-content">'+matchHtml+'</div></details>'+
  '<section class="my-profile-section"><h3>Tournaments</h3>'+table(['Tournament','Date'],tournaments.map(t=>row([E(t.name),displayDate(t.tournament_date)])))+'</section></div>';
- $('backToPlayers').onclick=()=>{window.bfbxCurrentProfileId=null;setView('players');};
  setView('playerProfile');
 }
 function render(){const s=winStats();const uniqueWinners=new Set(data.matches.filter(m=>!m.is_scheduled&&Number(m.player1_points)!==Number(m.player2_points)).map(m=>Number(m.player1_points)>Number(m.player2_points)?m.player1_id:m.player2_id));$('stats').innerHTML=[['Tournaments',data.tournaments.length],['Bladers',data.players.length],['Matches recorded',data.matches.filter(m=>!m.is_scheduled).length],['Match winners',uniqueWinners.size],['Combos',data.combos.length]].map(([label,value])=>`<div class="card"><div class="stat-title">${label}</div><div class="stat-value">${value}</div></div>`).join('');
@@ -2591,8 +2594,55 @@ document.addEventListener('click',async e=>{
  const edit=e.target.closest('[data-my-combo-edit]');if(edit){const c=data.combos.find(x=>x.id===edit.dataset.myComboEdit);if(!c||c.owner_id!==myOwnedPlayer()?.id)return;$('myComboId').value=c.id;$('myComboName').value=c.name||'';$('myComboBlade').value=c.blade||'';$('myComboRatchet').value=c.ratchet||'';$('myComboBit').value=c.bit||'';renderMyComboPickers();$('myComboType').value=c.type||'Attack';$('myComboNotes').value=c.notes||'';$('myComboSave').textContent='Update my combo';return;}
  const del=e.target.closest('[data-my-combo-delete]');if(del){const p=myOwnedPlayer();if(!p||!confirm('Delete this combo?'))return;const {error}=await sb.from('combos').delete().eq('id',del.dataset.myComboDelete).eq('owner_id',p.id);if(error){$('myComboMessage').textContent='Could not delete combo: '+error.message;return;}await loadAll();renderMyProfile();}
 });
-function saveNavigationState(){try{localStorage.setItem('bfbx_navigation_state',JSON.stringify({view:currentView||'overview',tournamentId:selectedTournamentId||null,tournamentTab:selectedTournamentTab||'groups',tableGroup:selectedTableGroup||'all',bracketMode:document.querySelector('[data-bracket-panel]:not(.hide)')?.dataset.bracketPanel||'tree',profileId:window.bfbxCurrentProfileId||null}));}catch(e){console.warn('Could not save page state',e);}}
-function readNavigationState(){try{return JSON.parse(localStorage.getItem('bfbx_navigation_state')||'{}');}catch(e){return {};}}
+function captureNavigationTarget(){
+ return {view:currentView||'overview',tournamentId:selectedTournamentId||null,tournamentTab:selectedTournamentTab||'groups',tableGroup:selectedTableGroup||'all',bracketMode:document.querySelector('[data-bracket-panel]:not(.hide)')?.dataset.bracketPanel||'tree',profileId:window.bfbxCurrentProfileId||null};
+}
+function profileReturnLabel(){
+ const target=profileReturnState||readNavigationState().profileReturnState;
+ if(!target)return '← Back to players';
+ if(target.view==='tournaments')return '← Return to '+({groups:'Groups',matches:'Matches',table:'Table',bracket:'Bracket',bladers:'Bladers'}[target.tournamentTab]||'Tournament');
+ if(target.view==='playerProfile')return '← Return to Blader Profile';
+ if(target.view==='rankings')return '← Return to Standings';
+ if(target.view==='overview')return '← Return to Dashboard';
+ return '← Return to '+({players:'Bladers',combos:'Combos',myProfile:'My Profile',matches:'Matches'}[target.view]||'previous page');
+}
+function restoreNavigationTarget(target){
+ if(!target||!target.view){setView('players');return;}
+ window.bfbxCurrentProfileId=null;
+ if(target.view==='tournaments'&&target.tournamentId&&data.tournaments.some(t=>t.id===target.tournamentId)){
+  selectedTournamentId=target.tournamentId;
+  selectedTournamentTab=['groups','matches','table','bracket','bladers'].includes(target.tournamentTab)?target.tournamentTab:'groups';
+  selectedTableGroup=target.tableGroup||'all';
+  $('tournamentDirectory').classList.add('hide');$('tournamentWorkspace').classList.remove('hide');
+  renderTournamentTab();
+  if(target.bracketMode==='list'){
+   document.querySelectorAll('[data-bracket-view]').forEach(b=>b.classList.toggle('active',b.dataset.bracketView==='list'));
+   document.querySelectorAll('[data-bracket-panel]').forEach(p=>p.classList.toggle('hide',p.dataset.bracketPanel!=='list'));
+  }
+ }else if(target.view==='tournaments'){
+  selectedTournamentId=null;$('tournamentWorkspace').classList.add('hide');$('tournamentDirectory').classList.remove('hide');
+ }else if(target.view==='playerProfile'&&target.profileId&&data.players.some(p=>p.id===target.profileId)){
+  profileReturnState=null;openPlayerProfile(target.profileId);return;
+ }else{
+  selectedTournamentId=target.tournamentId||null;
+  if(target.view==='tournaments'){$('tournamentWorkspace').classList.add('hide');$('tournamentDirectory').classList.remove('hide');}
+ }
+ profileReturnState=null;
+ setView(target.view);
+}
+function returnFromProfile(){
+ const target=profileReturnState||readNavigationState().profileReturnState;
+ profileReturnState=null;
+ restoreNavigationTarget(target);
+}
+function saveNavigationState(){
+ const state={...captureNavigationTarget(),profileReturnState:profileReturnState||null};
+ try{const serialized=JSON.stringify(state);localStorage.setItem('bfbx_navigation_state',serialized);sessionStorage.setItem('bfbx_navigation_state',serialized);}catch(e){try{sessionStorage.setItem('bfbx_navigation_state',JSON.stringify(state));}catch(inner){console.warn('Could not save page state',inner);}}
+}
+function readNavigationState(){
+ try{return JSON.parse(localStorage.getItem('bfbx_navigation_state')||sessionStorage.getItem('bfbx_navigation_state')||'{}');}
+ catch(e){try{return JSON.parse(sessionStorage.getItem('bfbx_navigation_state')||'{}');}catch(inner){return {};}}
+}
 function restoreRequestedProtectedRoute(){
  const route=decodeURIComponent((location.hash||'').replace(/^#/,'')).split('/')[0];
  const allowed=['players','playerProfile','rankings','combos','myProfile','matches','tournaments'];
@@ -2718,7 +2768,7 @@ async function loadApprovedViewers(){
 }
 $('registrationSettingsForm')?.addEventListener('submit',async e=>{e.preventDefault();try{await saveRegistrationSettings();banner('Registration details saved.','success');}catch(err){banner('Could not save registration details: '+err.message,'error');}});
 $('registrationToggle')?.addEventListener('click',async()=>{try{await saveRegistrationSettings(!activeRegistrationSettings?.is_open);banner(activeRegistrationSettings?.is_open?'Registration is now open.':'Registration is now closed.','success');}catch(err){banner('Could not change registration status: '+err.message,'error');}});
-$('nav').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)setView(b.dataset.view);});$('backToPlayers').addEventListener('click',()=>setView('players'));$('tournamentFilter').addEventListener('change',renderTournament);
+$('nav').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)setView(b.dataset.view);});$('backToPlayers').addEventListener('click',returnFromProfile);$('tournamentFilter').addEventListener('change',renderTournament);
 $('tournamentManagerSelect').addEventListener('change',renderTournamentManager);
 $('editManagedTournament').addEventListener('click',()=>{const id=$('tournamentManagerSelect').value;if(id)fillEdit('tournament',id);});
 $('deleteManagedTournament').addEventListener('click',async()=>{const id=$('tournamentManagerSelect').value;if(!id||!isAdmin)return;if(!confirm('Delete this tournament? This cannot be undone.'))return;try{const {error}=await sb.from('tournaments').delete().eq('id',id);if(error)throw error;$('tournamentManagerSelect').value='';await loadAll(true);banner('Tournament deleted.','success');}catch(err){banner('Could not delete tournament: '+err.message,'error');}});
@@ -3394,7 +3444,7 @@ const tournamentCard=e.target.closest('[data-open-tournament]');if(tournamentCar
 const bracketView=e.target.closest('[data-bracket-view]');if(bracketView){const mode=bracketView.dataset.bracketView;document.querySelectorAll('[data-bracket-view]').forEach(b=>b.classList.toggle('active',b===bracketView));document.querySelectorAll('[data-bracket-panel]').forEach(p=>p.classList.toggle('hide',p.dataset.bracketPanel!==mode));saveNavigationState();return;}
 const tableGroup=e.target.closest('[data-table-group]');if(tableGroup){selectedTableGroup=tableGroup.dataset.tableGroup;renderTournamentTab();saveNavigationState();return;}
 const tournamentTab=e.target.closest('[data-tournament-tab]');if(tournamentTab){selectedTournamentTab=tournamentTab.dataset.tournamentTab;renderTournamentTab();saveNavigationState();return;}
-if(e.target.closest('#backToTournaments')){$('tournamentWorkspace').classList.add('hide');$('tournamentDirectory').classList.remove('hide');selectedTournamentId=null;saveNavigationState();return;}
+if(e.target.closest('#backToTournaments')){$('tournamentWorkspace').classList.add('hide');$('tournamentDirectory').classList.remove('hide');selectedTournamentId=null;selectedTournamentTab='groups';saveNavigationState();return;}
 
 const removeParticipant=e.target.closest('[data-remove-participant]');if(removeParticipant&&isAdmin){if(!confirm('Remove this player from the tournament? Their player profile and match history will remain.'))return;const {error}=await sb.from('tournament_participants').delete().eq('id',removeParticipant.dataset.removeParticipant);if(error)banner('Could not remove participant: '+error.message,'error');else{const keep=$('tournamentManagerSelect').value;await loadAll(true);$('tournamentManagerSelect').value=keep;renderTournamentManager();}return;}
 const tabDeleteGroup=e.target.closest('[data-tournament-tab-delete-group]');if(tabDeleteGroup&&(isSuperAdmin||isSinanContentAdmin)){if(!confirm('Delete this group? Its players will remain registered but become unassigned.'))return;const {error}=await sb.from('tournament_groups').delete().eq('id',tabDeleteGroup.dataset.tournamentTabDeleteGroup);if(error)banner('Could not delete group: '+error.message,'error');else{await loadAll(true);renderTournamentTab();}return;}
@@ -3417,13 +3467,14 @@ if((window.bfbxPasswordRecovery||new URLSearchParams(location.search).get('passw
 else if(new URLSearchParams(location.search).get('password_recovery')==='1'){setView('admin');$('passwordRecoveryPanel').classList.remove('hide');$('passwordRecoveryMessage').textContent='The recovery session was not received. Please request a fresh reset email and open its link again.';}
 else {
 const savedNav=readNavigationState();
+profileReturnState=savedNav.profileReturnState||null;
 const allowedRoutes=['overview','players','playerProfile','rankings','combos','myProfile','matches','tournaments','admin'];
 const hashRoute=decodeURIComponent((location.hash||'').replace(/^#/,'')).split('/')[0];
 const restoreView=allowedRoutes.includes(hashRoute)?hashRoute:(allowedRoutes.includes(savedNav.view)?savedNav.view:'overview');
 if(!isAdmin&&restoreView==='admin'){setView('overview');}
 else if(['players','playerProfile','rankings','combos','myProfile','matches'].includes(restoreView)&&!isAdmin&&!isViewer){setView('admin');}
 else if(restoreView==='tournaments'&&savedNav.tournamentId&&data.tournaments.some(t=>t.id===savedNav.tournamentId)){openTournamentWorkspace(savedNav.tournamentId);selectedTournamentTab=['groups','matches','table','bracket','bladers'].includes(savedNav.tournamentTab)?savedNav.tournamentTab:'groups';selectedTableGroup=savedNav.tableGroup||'all';renderTournamentTab();if(savedNav.bracketMode==='list'){document.querySelectorAll('[data-bracket-view]').forEach(b=>b.classList.toggle('active',b.dataset.bracketView==='list'));document.querySelectorAll('[data-bracket-panel]').forEach(p=>p.classList.toggle('hide',p.dataset.bracketPanel!=='list'));}setView('tournaments');}
-else if(restoreView==='playerProfile'&&savedNav.profileId&&data.players.some(p=>p.id===savedNav.profileId)){openPlayerProfile(savedNav.profileId);}
+else if(restoreView==='playerProfile'&&savedNav.profileId&&data.players.some(p=>p.id===savedNav.profileId)){profileReturnState=savedNav.profileReturnState||null;window.bfbxRestoringNavigation=true;openPlayerProfile(savedNav.profileId);window.bfbxRestoringNavigation=false;}
 else if(allowedRoutes.includes(restoreView)){selectedTournamentId=restoreView==='tournaments'?selectedTournamentId:null;setView(restoreView);}
 else setView('overview');
 }
