@@ -1355,6 +1355,50 @@ input,select,textarea{max-width:100%;min-width:0}
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
+
+/* Mobile-first fit: keep tournament data inside the viewport instead of sideways-scrolling tables. */
+@media(max-width:760px){
+ html,body{width:100%;max-width:100%;overflow-x:hidden;touch-action:pan-y}
+ .wrap,main,.main,.view,.tournament-workspace,#tournamentTabContent,.tournament-standings,.standings-group-card,.tournament-round-fixtures{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+ .panel,.card,.tournament-group-card,.tournament-round-fixtures,.standings-group-card{min-width:0;max-width:100%;overflow-wrap:anywhere}
+ #tournamentTabContent .table-scroll{width:100%;max-width:100%;margin:0;overflow:visible!important;overflow-x:visible!important;overflow-y:visible!important}
+ #tournamentTabContent .table-scroll table{display:block;width:100%!important;min-width:0!important;max-width:100%;table-layout:fixed;white-space:normal;font-size:12px}
+ #tournamentTabContent .table-scroll table thead{display:none}
+ #tournamentTabContent .table-scroll table tbody{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;width:100%}
+ #tournamentTabContent .table-scroll table tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px;width:100%;min-width:0;padding:7px 9px;border:1px solid #294353;border-radius:9px;background:#101a22;box-sizing:border-box}
+ #tournamentTabContent .table-scroll table tbody td{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);align-items:start;gap:7px;width:auto;min-width:0;padding:6px 2px;border:0;border-bottom:1px solid rgba(67,190,198,.12);font-size:11px;line-height:1.35;white-space:normal;overflow-wrap:anywhere;word-break:normal;box-sizing:border-box}
+ #tournamentTabContent .table-scroll table tbody td:before{content:attr(data-label);display:block;min-width:0;color:#7DC8F7;font-size:10px;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+ #tournamentTabContent .table-scroll table tbody td>*{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ #tournamentTabContent .table-scroll table tbody td .player-link{white-space:normal;overflow-wrap:anywhere}
+ #tournamentTabContent .table-scroll table tbody td .standing-edit-grid{grid-template-columns:repeat(2,minmax(0,1fr));min-width:0;width:100%;gap:5px}
+ #tournamentTabContent .table-scroll table tbody td .standing-edit-grid label{min-width:0;font-size:9px}
+ #tournamentTabContent .table-scroll table tbody td .standing-edit-grid input{min-width:0;width:100%;font-size:12px!important}
+ #tournamentTabContent .table-scroll table tbody td .standing-edit-grid button{grid-column:1/-1;max-width:100%;white-space:normal}
+ #tournamentTabContent .tournament-round-fixtures table{min-width:0!important;width:100%!important}
+ #tournamentTabContent .tournament-standing-edit{min-width:0;max-width:100%;width:100%}
+ #tournamentTabContent .bx-match-deck-blades{max-width:100%;flex-wrap:wrap}
+ #tournamentTabContent .tournament-blader-chip{max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+ #tournamentTabContent .tournament-tabs{max-width:100%;min-width:0}
+ #tournamentTabContent .bx-bracket-tree{max-width:100%;}
+ .bx-main-match-players{min-width:0!important;width:100%;grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr)!important}
+ .bx-main-match-player .player-link{overflow-wrap:anywhere;white-space:normal}
+ .bx-main-match-deck-toggle .bx-match-blade-only{width:23px;height:23px}
+ .registration-info-row{min-width:0}
+ .registration-deck-grid{min-width:0}
+ .registration-deck-slot{min-width:0}
+}
+@media(max-width:420px){
+ .wrap{padding-left:8px!important;padding-right:8px!important}
+ .panel,.card{padding:9px!important}
+ #tournamentTabContent .table-scroll table tbody tr{grid-template-columns:minmax(0,1fr);gap:0;padding:6px 8px}
+ #tournamentTabContent .table-scroll table tbody td{grid-template-columns:minmax(0,34%) minmax(0,1fr);font-size:10px;padding:5px 1px}
+ #tournamentTabContent .table-scroll table tbody td:before{font-size:9px}
+ #tournamentTabContent .table-scroll table tbody td .standing-edit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tournament-tabs button{font-size:10px!important;padding:8px 7px!important}
+ .bx-main-match-players{grid-template-columns:minmax(0,1fr) 42px minmax(0,1fr)!important;gap:3px!important}
+ .bx-main-match-score{font-size:11px!important}
+ .bx-main-match-deck-toggle .bx-match-blade-only{width:20px;height:20px}
+}
 </style>
 </head>
 <body>
@@ -1731,8 +1775,9 @@ function renderMainTournamentStandings(){
   Number(x.win_margin)||0,(Number(x.point_diff)||0)>0?'+'+Number(x.point_diff):Number(x.point_diff)||0,'<span class="bx-total-points">'+(Number(x.points)||0)+'</span>'
  ]))):'<div class="empty">No players have been registered in this tournament yet.</div>';
 }
-function table(headers,rows){if(!rows.length)return '<div class="empty">No records yet.</div>';return `<div class="table-scroll"><table><thead><tr>${headers.map(h=>`<th>${E(h)}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;}
-function row(cells){return '<tr>'+cells.map(c=>'<td>'+c+'</td>').join('')+'</tr>';}
+let activeTableHeaders=[];
+function table(headers,rows){if(!rows.length)return '<div class="empty">No records yet.</div>';const previous=activeTableHeaders;activeTableHeaders=headers;const body=rows.join('');activeTableHeaders=previous;return `<div class="table-scroll"><table><thead><tr>${headers.map(h=>`<th>${E(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;}
+function row(cells){return '<tr>'+cells.map((c,i)=>'<td data-label="'+E(String(activeTableHeaders[i]??''))+'">'+c+'</td>').join('')+'</tr>';}
 function playerOptionLabel(x){const realName=String(x?.viewer_name||'').trim();return String(x?.name||'Unknown player')+(realName?' ('+realName+')':'');}
 function options(id,items,emptyLabel,selected=null){const el=$(id),old=selected===null?el.value:selected;el.innerHTML=`<option value="">${E(emptyLabel)}</option>`+items.map(x=>`<option value="${E(x.id)}">${E(items===data.players?playerOptionLabel(x):x.name)}</option>`).join('');if(items.some(x=>x.id===old))el.value=old;}
 function playerNameMarkup(id,name){const p=data.players.find(x=>x.id===id),realName=String(p?.viewer_name||'').trim();return '<span class="bx-player-name-inline"><strong class="player-blader-name">'+E(name||p?.name||'Unknown player')+'</strong>'+(realName?' <small class="player-real-name">('+E(realName)+')</small>':'')+'</span>';}
