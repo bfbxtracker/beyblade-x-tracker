@@ -1481,6 +1481,14 @@ input,select,textarea{max-width:100%;min-width:0}
  #tournamentTabContent .standings-group-card table tbody td .standing-edit-grid input{width:100%!important;min-width:0!important;padding:3px!important;font-size:9px!important}
  #tournamentTabContent .standings-group-card table tbody td .standing-edit-grid button{font-size:8px!important;padding:4px!important;white-space:normal!important}
 }
+@media(max-width:760px){
+ #tournamentTabContent .standings-group-card table thead th:nth-child(1){width:6%}
+ #tournamentTabContent .standings-group-card table thead th:nth-child(2){width:9%}
+ #tournamentTabContent .standings-group-card table thead th:nth-child(3){width:25%}
+ #tournamentTabContent .standings-group-card table thead th:nth-child(n+4):nth-child(-n+9){width:6.5%}
+ #tournamentTabContent .standings-group-card table thead th:nth-child(10){width:15%}
+ #tournamentTabContent .standings-group-card table thead th:nth-child(11){width:10%}
+}
 @media(max-width:420px){
  #tournamentTabContent .standings-group-card table thead th{font-size:7px!important;padding:4px 1px!important}
  #tournamentTabContent .standings-group-card table thead th:nth-child(1){width:6%}
