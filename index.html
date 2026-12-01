@@ -2352,7 +2352,7 @@ function renderRegistrationPage(){
  '<label for="registrationRealName">Your real name *</label><input id="registrationRealName" maxlength="100" required placeholder="Enter your full real name">')+
  (isVerified&&profile?registrationDeckMarkup():'')+
  '<div class="actions" style="margin-top:16px"><button type="button" class="primary" id="submitTournamentRegistration" '+(isVerified&&!profile?'disabled':'')+'>Submit registration</button></div><p id="registrationSubmitMessage" class="muted" aria-live="polite"></p></div>'));
- if(isVerified&&profile&&!s.is_registered){
+ if(isVerified&&profile&&!s.is_registered&&$('registrationAddDeck')){
   const registrationDeck=myRegistrationDecks.find(d=>d.tournament_id===s.tournament_id);
   $('registrationAddDeck')?.addEventListener('change',e=>$('registrationDeckBuilder')?.classList.toggle('hide',!e.target.checked));
   [1,2,3].forEach((n,i)=>['blade','ratchet','bit'].forEach(part=>{
@@ -2483,7 +2483,7 @@ async function loadAll(showMessage=false){
   window.bfbxLoadError=null;
   if(showMessage)banner('Database updated successfully. Approved members can see these records.','success');
   else if(isAdmin||isSinanContentAdmin){const noticeKey='bfbxAdminConnectionNoticeShown:'+String(session?.user?.id||'admin');let noticeAlreadyShown=false;try{noticeAlreadyShown=sessionStorage.getItem(noticeKey)==='1';}catch(storageError){}if(!noticeAlreadyShown){banner('Connected. Full details are visible to approved members only.','success');try{sessionStorage.setItem(noticeKey,'1');}catch(storageError){}}}
- }catch(e){window.bfbxLoadError=e?.message||String(e);banner('Unable to load data: '+window.bfbxLoadError+' Check your Supabase security migration and connection.','error');}
+ }catch(e){window.bfbxLoadError=e?.message||String(e);banner('Unable to load data: '+window.bfbxLoadError,'error');}
  finally{busy=false;}
 }
 function setMyPartPickerOpen(part,open){
