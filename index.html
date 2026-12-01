@@ -2342,6 +2342,7 @@ async function loadAll(showMessage=false){
  try{
   await loadDeckImageSetting();
   await loadPublishedTournamentStandings();
+  try{await loadActiveRegistration();}catch(registrationLoadError){console.warn('Registration settings unavailable:',registrationLoadError);}
   const bannerResult=await sb.from('dashboard_banners').select('*').order('display_order',{ascending:true}).order('created_at',{ascending:true});if(bannerResult.error)throw new Error('Dashboard banners: '+bannerResult.error.message);data.dashboard_banners=bannerResult.data||[];
   if(!isViewer&&!isAdmin){
    const [{data:summary,error:summaryError},{data:publicData,error:tournamentError}]=await Promise.all([
@@ -2352,7 +2353,7 @@ async function loadAll(showMessage=false){
    data.players=publicData?.players||[];data.combos=publicData?.combos||[];
    data.tournaments=publicData?.tournaments||[];data.matches=publicData?.matches||[];
    data.tournament_groups=publicData?.groups||[];data.tournament_participants=publicData?.participants||[];data.scoring=[];
-   renderTournament();renderPublicDashboard(summary);
+   renderTournament();renderPublicDashboard(summary);renderRegistrationPage();
    $('lastSync').textContent='Public dashboard and tournaments · Updated '+new Date().toLocaleTimeString();
    banner('Dashboard and tournament information are public. Sign in with an approved email to unlock the other member features.','success');
    return;
@@ -2365,7 +2366,7 @@ async function loadAll(showMessage=false){
   if(extraResults[2].error)throw new Error('Tournament match rounds: '+extraResults[2].error.message+' — run the match-round manager SQL migration.');
   data.tournament_groups=extraResults[0].data||[];data.tournament_participants=extraResults[1].data||[];data.tournament_match_rounds=extraResults[2].data||[];
   data.players.sort((a,b)=>a.name.localeCompare(b.name));data.combos.sort((a,b)=>a.name.localeCompare(b.name));data.tournaments.sort((a,b)=>(b.tournament_date||'').localeCompare(a.tournament_date||''));data.matches.sort((a,b)=>(a.created_at||'').localeCompare(b.created_at||''));
-  render();
+  render();renderRegistrationPage();if(isAdmin)populateRegistrationAdmin();
   if(session&&(isViewer||isAdmin))renderMyProfile();
   const ownProfile=data.players.find(p=>p.auth_user_id===session?.user?.id);
   $('lastSync').textContent='Last updated: '+new Date().toLocaleTimeString();
@@ -2649,6 +2650,8 @@ async function loadApprovedViewers(){
  if(error){$('viewerList').textContent='Could not load approved viewers: '+error.message;return;}
  $('viewerList').innerHTML=table(['Name','Email','Added','Action'],(rows||[]).map(v=>row([E(v.full_name),E(v.email),E((v.created_at||'').slice(0,10)),`<button class="small danger" data-remove-viewer="${E(v.id)}">Remove</button>`])));
 }
+$('registrationSettingsForm')?.addEventListener('submit',async e=>{e.preventDefault();try{await saveRegistrationSettings();banner('Registration details saved.','success');}catch(err){banner('Could not save registration details: '+err.message,'error');}});
+$('registrationToggle')?.addEventListener('click',async()=>{try{await saveRegistrationSettings(!activeRegistrationSettings?.is_open);banner(activeRegistrationSettings?.is_open?'Registration is now open.':'Registration is now closed.','success');}catch(err){banner('Could not change registration status: '+err.message,'error');}});
 $('nav').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)setView(b.dataset.view);});$('backToPlayers').addEventListener('click',()=>setView('players'));$('tournamentFilter').addEventListener('change',renderTournament);
 $('tournamentManagerSelect').addEventListener('change',renderTournamentManager);
 $('editManagedTournament').addEventListener('click',()=>{const id=$('tournamentManagerSelect').value;if(id)fillEdit('tournament',id);});
