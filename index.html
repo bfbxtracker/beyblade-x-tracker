@@ -2249,6 +2249,94 @@ document.addEventListener('change',async e=>{
  deckImagesVisible=next;syncDeckVisibilityControls();renderTournamentTab();
  banner(next?'Deck images are now visible to everyone.':'Deck images are now hidden from everyone.','success');
 });
+
+let activeRegistrationSettings=null,registrationProfile=null;
+function registrationDateTime(value){if(!value)return '';const d=new Date(value);return Number.isNaN(d.getTime())?String(value):d.toLocaleString();}
+function registrationCatalogOptions(items,labelFn){return '<option value="">Choose '+labelFn+'</option>'+items.map(x=>'<option value="'+E(x.name||x.code)+'">'+E(labelFn==='Bit'?x.code+' · '+x.name:(x.name||x.code))+'</option>').join('');}
+function registrationDeckMarkup(){
+ const bladeOpts=registrationCatalogOptions(BLADE_CATALOG,'Blade'),ratchetOpts=registrationCatalogOptions(RATCHET_CATALOG,'Ratchet'),bitOpts=registrationCatalogOptions(BIT_CATALOG,'Bit');
+ return '<label class="checkbox-row" style="display:flex;align-items:center;gap:9px;margin:14px 0"><input type="checkbox" id="registrationAddDeck"> Add my tournament deck (optional)</label><div id="registrationDeckBuilder" class="hide"><p class="registration-private-note">Your deck is private. Only you and the Main Admin can view it after submission.</p><div class="registration-deck-grid">'+[1,2,3].map(n=>'<div class="registration-deck-slot"><strong>Combo '+n+'</strong><img id="registrationDeckImage'+n+'" src="" alt="Selected parts preview" class="hide"><label>Blade</label><select data-registration-deck="'+n+'" data-part="blade">'+bladeOpts+'</select><label>Ratchet</label><select data-registration-deck="'+n+'" data-part="ratchet">'+ratchetOpts+'</select><label>Bit</label><select data-registration-deck="'+n+'" data-part="bit">'+bitOpts+'</select></div>').join('')+'</div></div>';
+}
+function renderRegistrationPage(){
+ const host=$('registrationPublicContent');if(!host)return;
+ const s=activeRegistrationSettings;
+ if(!s||!s.tournament_id){host.innerHTML='<div class="empty">No tournament registration has been configured yet. Please check back later.</div>';return;}
+ const open=!!s.is_open;
+ const time=[s.event_start_time,s.event_end_time].filter(Boolean).map(x=>String(x).slice(0,5)).join(' – ');
+ const rows=[['When',[s.event_date?formatHeroDate(s.event_date):'',time].filter(Boolean).join(', ')],['Where',s.venue],['Format',s.format_details],['Fee',s.fee_details],['Contact',s.contact_details],['Closes',s.closes_at?registrationDateTime(s.closes_at):''],['Note',s.extra_details]].filter(x=>x[1]);
+ const isVerified=!!(session&&(isAdmin||isViewer));
+ const profile=isVerified?(data.players||[]).find(p=>p.auth_user_id===session.user.id):null;
+ host.innerHTML='<div class="registration-status">'+(open?'🟢 Registration open':'🔴 Registration closed')+'</div><h1 class="registration-public-title">'+E(s.tournament_name||'Tournament registration')+'</h1><div class="registration-info-grid">'+rows.map(x=>'<div class="registration-info-row"><span>'+E(x[0])+'</span><strong>'+E(x[1])+'</strong></div>').join('')+'</div>'+(s.google_maps_url&&/^https?:\/\//i.test(s.google_maps_url)?'<a class="registration-map-link" href="'+E(s.google_maps_url)+'" target="_blank" rel="noopener noreferrer">Open in Google Maps ↗</a>':'')+
+ (!open?'<div class="registration-form-card"><h3>Registration is not open</h3><p class="muted">The organiser has not opened registration yet, or the registration deadline has passed.</p></div>':
+ '<div class="registration-form-card"><h2>Register for this tournament</h2><p class="muted">'+(isVerified?'Select your linked Blader profile. Your real name will be included automatically.':'Enter your real name to register as a guest. No Blader profile or account will be created.')+'</p>'+
+ (isVerified?(profile?'<div class="panel" style="padding:12px;margin:12px 0"><strong>'+E(profile.name)+'</strong><small class="muted" style="display:block">'+E(profile.viewer_name||session.user.email||'Verified viewer')+'</small><input type="hidden" id="registrationBladerName" value="'+E(profile.name)+'"></div>':'<p class="notice error">Your approved account is not linked to a Blader profile yet. Contact the Main Admin to link your profile before registering.</p>'):
+ '<label for="registrationRealName">Your real name *</label><input id="registrationRealName" maxlength="100" required placeholder="Enter your full real name">')+
+ (isVerified?registrationDeckMarkup():'')+
+ '<div class="actions" style="margin-top:16px"><button type="button" class="primary" id="submitTournamentRegistration" '+(isVerified&&!profile?'disabled':'')+'>Submit registration</button></div><p id="registrationSubmitMessage" class="muted" aria-live="polite"></p><p class="registration-private-note">Registration date and time are saved automatically. Guest registrations are recorded under the real name only and do not create Blader profiles.</p></div>');
+ if(isVerified&&profile){
+  $('registrationAddDeck')?.addEventListener('change',e=>$('registrationDeckBuilder')?.classList.toggle('hide',!e.target.checked));
+  host.querySelectorAll('[data-registration-deck]').forEach(sel=>sel.addEventListener('change',()=>{const n=sel.dataset.registrationDeck,slot=host.querySelector('#registrationDeckImage'+n),parts=[...host.querySelectorAll('[data-registration-deck="'+n+'"]')];const values=Object.fromEntries(parts.map(x=>[x.dataset.part,x.value]));const b=BLADE_CATALOG.find(x=>x.name===values.blade),r=RATCHET_CATALOG.find(x=>x.name===values.ratchet),bit=BIT_CATALOG.find(x=>x.code===values.bit);const img=b?.image||r?.image||bit?.image||'';if(slot){slot.src=img;slot.classList.toggle('hide',!img);}}));
+ }
+ $('submitTournamentRegistration')?.addEventListener('click',submitTournamentRegistration);
+}
+async function submitTournamentRegistration(){
+ const button=$('submitTournamentRegistration'),message=$('registrationSubmitMessage');if(!button||!activeRegistrationSettings?.is_open)return;
+ const isVerified=!!(session&&(isAdmin||isViewer));
+ const profile=isVerified?(data.players||[]).find(p=>p.auth_user_id===session.user.id):null;
+ const realName=$('registrationRealName')?.value.trim()||'';
+ if(!isVerified&&!realName){message.textContent='Your real name is required.';return;}
+ if(isVerified&&!profile){message.textContent='Your account has no linked Blader profile.';return;}
+ let deck=[];
+ if(isVerified&&$('registrationAddDeck')?.checked){
+  for(let n=1;n<=3;n++){const get=part=>$('registration')?.querySelector('[data-registration-deck="'+n+'"][data-part="'+part+'"]')?.value||'';const blade=get('blade'),ratchet=get('ratchet'),bit=get('bit');if(!blade||!ratchet||!bit){message.textContent='Complete Blade, Ratchet and Bit for all three combos, or leave the optional deck unchecked.';return;}deck.push({blade,ratchet,bit});}
+ }
+ button.disabled=true;button.textContent='Submitting…';message.textContent='';
+ try{
+  const {data:id,error}=await sb.rpc('submit_tournament_registration',{p_blader_name:profile?.name||null,p_real_name:realName||null,p_deck:deck});
+  if(error)throw error;
+  message.textContent='Registration submitted successfully. Your registration ID: '+id;
+  button.textContent='Registered';button.disabled=true;
+  await loadActiveRegistration();
+ }catch(e){message.textContent=e.message||'Could not submit registration.';button.disabled=false;button.textContent='Submit registration';}
+}
+async function loadActiveRegistration(){
+ const {data,error}=await sb.rpc('get_active_tournament_registration');if(error)throw error;
+ activeRegistrationSettings=data||null;renderRegistrationPage();
+ if(isAdmin)populateRegistrationAdmin();
+}
+function populateRegistrationAdmin(){
+ const f=$('registrationSettingsForm');if(!f||!isAdmin)return;
+ const sel=$('registrationTournament'),s=activeRegistrationSettings||{};
+ if(sel){const old=sel.value||s.tournament_id||'';sel.innerHTML='<option value="">Choose tournament</option>'+data.tournaments.map(t=>'<option value="'+E(t.id)+'">'+E(t.name)+'</option>').join('');sel.value=old;}
+ $('registrationEventDate').value=s.event_date||'';
+ $('registrationStartTime').value=s.event_start_time?String(s.event_start_time).slice(0,5):'';
+ $('registrationEndTime').value=s.event_end_time?String(s.event_end_time).slice(0,5):'';
+ $('registrationVenue').value=s.venue||'';
+ $('registrationMapsUrl').value=s.google_maps_url||'';
+ $('registrationFee').value=s.fee_details||'';
+ $('registrationContact').value=s.contact_details||'';
+ $('registrationCloses').value=s.closes_at?new Date(s.closes_at).toISOString().slice(0,16):'';
+ $('registrationFormat').value=s.format_details||'';
+ $('registrationExtra').value=s.extra_details||'';
+ $('registrationToggle').textContent=s.is_open?'Close registration':'Open registration';
+ $('registrationToggle').classList.toggle('danger',!!s.is_open);
+ $('registrationAdminStatus').textContent=s.is_open?'Registration is currently open for '+(s.tournament_name||'the selected tournament')+'.':'Registration is currently closed.';
+ loadRegistrationAdminList();
+}
+async function loadRegistrationAdminList(){
+ const host=$('registrationAdminList');if(!host||!isSuperAdmin||!activeRegistrationSettings?.tournament_id){if(host)host.textContent='Registration details and private decks are visible to the Main Admin only.';return;}
+ const {data,error}=await sb.rpc('admin_list_tournament_registrations',{p_tournament_id:activeRegistrationSettings.tournament_id});
+ if(error){host.textContent='Could not load registrations: '+error.message;return;}
+ host.innerHTML=(data||[]).length?'<table><thead><tr><th>Blader / real name</th><th>Type</th><th>Registered</th><th>Private deck</th></tr></thead><tbody>'+(data||[]).map(r=>'<tr><td><strong>'+E(r.blader_name)+'</strong><small style="display:block;color:var(--muted)">'+E(r.real_name)+'</small></td><td>'+E(r.registration_type)+'</td><td>'+E(registrationDateTime(r.created_at))+'</td><td>'+(r.deck?.length?r.deck.map((c,i)=>'Combo '+(i+1)+': '+E(c.blade)+' / '+E(c.ratchet)+' / '+E(c.bit)).join('<br>'):'—')+'</td></tr>').join('')+'</tbody></table>':'<p class="muted">No registrations yet.</p>';
+}
+async function saveRegistrationSettings(openOverride=null){
+ if(!isAdmin)return;
+ const tournamentId=$('registrationTournament').value;if(!tournamentId){banner('Choose a tournament for the registration page.','error');return;}
+ const closes=$('registrationCloses').value;
+ const args={p_is_open:openOverride===null?!!activeRegistrationSettings?.is_open:openOverride,p_tournament_id:tournamentId,p_event_date:$('registrationEventDate').value||null,p_event_start_time:$('registrationStartTime').value||null,p_event_end_time:$('registrationEndTime').value||null,p_venue:$('registrationVenue').value.trim()||null,p_google_maps_url:$('registrationMapsUrl').value.trim()||null,p_format_details:$('registrationFormat').value.trim()||null,p_fee_details:$('registrationFee').value.trim()||null,p_contact_details:$('registrationContact').value.trim()||null,p_closes_at:closes?new Date(closes).toISOString():null,p_extra_details:$('registrationExtra').value.trim()||null};
+ const {error}=await sb.rpc('save_tournament_registration_settings',args);if(error)throw error;await loadActiveRegistration();
+}
+
 async function loadAll(showMessage=false){
  if(busy)return;busy=true;
  try{
