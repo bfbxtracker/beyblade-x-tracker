@@ -547,7 +547,7 @@ h1,h2,h3,h4,h5,h6,.brand,.hero-kicker,.stat-value{font-family:Inter,Arial,Helvet
 .bx-match-deck-combo strong{font-size:9px;color:#c3d0d0;overflow-wrap:anywhere}
 
 
-.bx-match-player{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:4px 0;border-top:1px solid rgba(67,190,198,.12);min-width:0}
+.bx-main-match-players{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;min-width:0}.bx-main-match-player{display:inline-flex;flex-direction:column;align-items:flex-start;min-width:0;vertical-align:top}.bx-main-match-player .bx-match-deck-blades{margin:2px 0 1px}.bx-main-match-versus{font-size:11px;color:var(--muted);padding-top:3px}.bx-match-player{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:4px 0;border-top:1px solid rgba(67,190,198,.12);min-width:0}
 /* Stack each Blader's deck images directly beneath their name */
 .bx-match-player{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:7px;row-gap:2px;align-items:center}
 .bx-match-player .player-link{grid-column:1;grid-row:1;justify-self:start;max-width:100%}
@@ -1630,7 +1630,6 @@ function readKnockoutDeck(fd,side){
  return parts;
 }
 function renderKnockoutDeck(deck){
- if(!deckImagesVisible)return '';
  let parts=[];try{parts=Array.isArray(deck)?deck:JSON.parse(deck||'[]');}catch{}
  if(!parts.length)return '';
  return '<div class="bx-match-deck bx-match-deck-blades" aria-label="Three Beyblade deck">'+parts.slice(0,3).map((part,i)=>{const blade=BLADE_CATALOG.find(x=>x.name.toLowerCase()===String(part.blade||'').toLowerCase());return '<span class="bx-match-blade-only">'+(blade?.image?'<img loading="lazy" decoding="async" src="'+E(blade.image)+'" alt="'+E(part.blade||'')+'">':'<span class="bx-match-blade-fallback"></span>')+'</span>';}).join('')+'</div><small class="bx-match-deck-names">'+parts.slice(0,3).map(part=>E([part.blade,part.ratchet,part.bit].filter(Boolean).join(' · '))).join(' | ')+'</small>';
@@ -1771,7 +1770,7 @@ const latest=data.matches.filter(m=>!m.is_scheduled).sort((a,b)=>(b.match_date||
 $('recentMatches').innerHTML=table(['Players','Score','Tournament'],latest.slice(0,6).map(x=>row([`${playerButton(x.player1_id,pName(x.player1_id))} vs ${playerButton(x.player2_id,pName(x.player2_id))}`,`${x.player1_points}–${x.player2_points}`,E(tName(x.tournament_id))])));
 renderMainTournamentStandings();
 $('combosTable').innerHTML=table(['Combo','Blade','Ratchet','Bit','Type','Owner'],data.combos.map(x=>row([`<strong>${E(x.name)}</strong>`,E(x.blade),E(x.ratchet),E(x.bit),`<span class="tag">${E(x.type)}</span>`,playerButton(x.owner_id,pName(x.owner_id))])));
-$('matchesTable').innerHTML=table(['Date','Tournament','Round','Players','Combos','Score','Finish'],latest.map(x=>row([displayDate(x.match_date),E(tName(x.tournament_id)),E([x.round_name,data.tournament_groups.find(g=>g.id===x.group_id)?.name].filter(Boolean).join(' · ')),`${playerButton(x.player1_id,pName(x.player1_id))} vs ${playerButton(x.player2_id,pName(x.player2_id))}`,`${E(cName(x.combo1_id))} / ${E(cName(x.combo2_id))}`,x.is_scheduled?'<span class="scheduled-match-label">Scheduled fixture</span>':`<strong>${x.player1_points}–${x.player2_points}</strong>`,E(x.is_scheduled?'Not played':x.finish_type)])));
+$('matchesTable').innerHTML=table(['Date','Tournament','Round','Players','Combos','Score','Finish'],latest.map(x=>{const p1Entry=data.tournament_participants.find(p=>p.tournament_id===x.tournament_id&&p.player_id===x.player1_id),p2Entry=data.tournament_participants.find(p=>p.tournament_id===x.tournament_id&&p.player_id===x.player2_id),p1Deck=Array.isArray(x.player1_deck)&&x.player1_deck.length?x.player1_deck:(p1Entry?.deck||[]),p2Deck=Array.isArray(x.player2_deck)&&x.player2_deck.length?x.player2_deck:(p2Entry?.deck||[]),players='<div class="bx-main-match-players"><span class="bx-main-match-player">'+playerButton(x.player1_id,pName(x.player1_id))+renderKnockoutDeck(p1Deck)+'</span><span class="bx-main-match-versus">vs</span><span class="bx-main-match-player">'+playerButton(x.player2_id,pName(x.player2_id))+renderKnockoutDeck(p2Deck)+'</span></div>';return row([displayDate(x.match_date),E(tName(x.tournament_id)),E([x.round_name,data.tournament_groups.find(g=>g.id===x.group_id)?.name].filter(Boolean).join(' · ')),players,`${E(cName(x.combo1_id))} / ${E(cName(x.combo2_id))}`,x.is_scheduled?'<span class="scheduled-match-label">Scheduled fixture</span>':`<strong>${x.player1_points}–${x.player2_points}</strong>`,E(x.is_scheduled?'Not played':x.finish_type)]);}));
 options('tournamentFilter',data.tournaments,'Select a tournament');renderTournament();
 if(isAdmin){populateAdminOptions();renderAdminLists();}
 }
