@@ -2396,6 +2396,7 @@ async function loadAll(showMessage=false){
   try{await loadActiveRegistration();}catch(registrationLoadError){console.warn('Registration settings unavailable:',registrationLoadError);}
   const bannerResult=await sb.from('dashboard_banners').select('*').order('display_order',{ascending:true}).order('created_at',{ascending:true});if(bannerResult.error)throw new Error('Dashboard banners: '+bannerResult.error.message);data.dashboard_banners=bannerResult.data||[];
   if(!isViewer&&!isAdmin){
+   myRegistrationDecks=[];
    const [{data:summary,error:summaryError},{data:publicData,error:tournamentError}]=await Promise.all([
     sb.rpc('get_public_dashboard'),sb.rpc('get_public_tournament_data')
    ]);
