@@ -1682,7 +1682,7 @@ const $=id=>document.getElementById(id);
 const E=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const data={players:[],combos:[],tournaments:[],matches:[],scoring:[],tournament_groups:[],tournament_participants:[],tournament_match_rounds:[],dashboard_banners:[]};
 let publicTournamentStandings=[],publicTournamentList=[],selectedPublicTournamentId='';
-let publicYearlyStandings=[],selectedPublicRankingMode='yearly',selectedPublicRankingYear=new Date().getFullYear();
+let publicYearlyStandings=[],currentYearlyStandings=[],selectedPublicRankingMode='yearly',selectedPublicRankingYear=new Date().getFullYear();
 let session=null,isAdmin=false,isSuperAdmin=false,isViewer=false,isSinanContentAdmin=false,currentView='overview',busy=false,publicSummary=null,viewAs='admin',deckImagesVisible=false;
 let profileReturnState=null;
 const keys=['players','combos','tournaments','matches','scoring'];
@@ -1792,8 +1792,8 @@ async function loadPublishedYearlyStandings(year=selectedPublicRankingYear){
  try{
   const {data:result,error}=await sb.rpc('get_public_yearly_standings',{p_year:year});
   if(error)throw error;
-  publicYearlyStandings=Array.isArray(result?.players)?result.players:[];
- }catch(error){console.warn('Public yearly standings could not be loaded:',error);publicYearlyStandings=[];}
+  publicYearlyStandings=Array.isArray(result?.players)?result.players:[];if(Number(year)===new Date().getFullYear())currentYearlyStandings=publicYearlyStandings.slice();
+ }catch(error){console.warn('Public yearly standings could not be loaded:',error);publicYearlyStandings=[];if(Number(year)===new Date().getFullYear())currentYearlyStandings=[];}
  renderMainTournamentStandings();
 }
 async function loadPublishedTournamentStandings(){
@@ -1816,7 +1816,7 @@ async function openPublicBladerProfile(id){
  const {data:profile,error}=await sb.rpc('get_public_blader_profile',{p_player_id:id});
  if(error||!profile?.player){host.innerHTML='<div class="empty">This verified Blader profile is unavailable.</div>';return;}
  const p=profile.player,st=profile.stats||{},matches=Array.isArray(profile.matches)?profile.matches:[],tournaments=Array.isArray(profile.tournaments)?profile.tournaments:[];
- const yearlyStanding=publicYearlyStandings.find(x=>x.player_id===p.id);
+ const yearlyStanding=currentYearlyStandings.find(x=>x.player_id===p.id);
  const yearlyRank=yearlyStanding?.rank==null?null:Number(yearlyStanding.rank);
  const photo=p.profile_image_url?'<img class="my-profile-avatar" src="'+E(p.profile_image_url)+'" alt="'+E(p.name)+' profile picture">':'<div class="my-profile-avatar">'+E((p.name||'?').trim().slice(0,1).toUpperCase())+'</div>';
  const stat=(label,value)=>'<div class="profile-stat"><span>'+label+'</span><b>'+value+'</b></div>';
@@ -1893,7 +1893,7 @@ function openPlayerProfile(id){
  window.bfbxCurrentProfileId=id;
  $('backToPlayers').textContent=profileReturnLabel();
  const st=winStats().find(x=>x.id===id)||{played:0,w:0,l:0,d:0,points:0,against:0,rate:0,diff:0};
- const ranking=winStats().findIndex(x=>x.id===id)+1;
+ const yearlyStanding=currentYearlyStandings.find(x=>x.player_id===id),ranking=yearlyStanding?.rank==null?null:Number(yearlyStanding.rank);
  const played=data.matches.filter(m=>!m.is_scheduled&&(m.player1_id===id||m.player2_id===id)).sort((a,b)=>(b.match_date||'').localeCompare(a.match_date||''));
  const tournamentIds=[...new Set([...data.tournament_participants.filter(x=>x.player_id===id).map(x=>x.tournament_id),...data.matches.filter(x=>(x.player1_id===id||x.player2_id===id)&&x.tournament_id).map(x=>x.tournament_id)])];
  const tournaments=tournamentIds.map(tid=>data.tournaments.find(t=>t.id===tid)).filter(Boolean);
@@ -2654,7 +2654,7 @@ function renderMyProfile(){
  else{
   form.classList.add('hide');
   const st=winStats().find(x=>x.id===p.id)||{played:0,w:0,l:0,d:0,points:0,against:0,rate:0,diff:0};
-  const yearlyStanding=publicYearlyStandings.find(x=>x.player_id===p.id);
+  const yearlyStanding=currentYearlyStandings.find(x=>x.player_id===p.id);
   const ranking=yearlyStanding?.rank==null?null:Number(yearlyStanding.rank);
   const tournamentCount=new Set([...data.tournament_participants.filter(x=>x.player_id===p.id).map(x=>x.tournament_id),...data.matches.filter(x=>(x.player1_id===p.id||x.player2_id===p.id)&&x.tournament_id).map(x=>x.tournament_id)]).size;
   const photo=p.profile_image_url?'<img class="my-profile-avatar" src="'+E(p.profile_image_url)+'" alt="'+E(p.name)+' profile picture">':'<div class="my-profile-avatar">'+E((p.name||'?').trim().slice(0,1).toUpperCase())+'</div>';
