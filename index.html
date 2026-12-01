@@ -1453,6 +1453,44 @@ input,select,textarea{max-width:100%;min-width:0}
  #tournamentTabContent .bx-tournament-bladers-list tbody td:first-child .player-link{font-size:10px!important}
  #tournamentTabContent .bx-tournament-bladers-list tbody td:first-child .bx-match-blade-only{width:16px!important;height:16px!important}
 }
+
+/* Group-stage standings on phones: one slim horizontal line per Blader, not stacked stat cards. */
+@media(max-width:760px){
+ #tournamentTabContent .standings-group-card{padding:8px!important;margin:10px 0!important}
+ #tournamentTabContent .standings-group-card .table-scroll{overflow:visible!important;width:100%!important}
+ #tournamentTabContent .standings-group-card table{display:table!important;width:100%!important;min-width:0!important;table-layout:fixed!important;border-collapse:collapse!important}
+ #tournamentTabContent .standings-group-card table thead{display:table-header-group!important}
+ #tournamentTabContent .standings-group-card table thead tr{display:table-row!important}
+ #tournamentTabContent .standings-group-card table thead th{display:table-cell!important;padding:5px 2px!important;font-size:8px!important;line-height:1.15!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important}
+ #tournamentTabContent .standings-group-card table thead th:nth-child(1){width:7%}
+ #tournamentTabContent .standings-group-card table thead th:nth-child(2){width:11%}
+ #tournamentTabContent .standings-group-card table thead th:nth-child(3){width:29%;text-align:left!important}
+ #tournamentTabContent .standings-group-card table thead th:nth-child(n+4){width:7.5%}
+ #tournamentTabContent .standings-group-card table tbody{display:table-row-group!important;width:100%!important}
+ #tournamentTabContent .standings-group-card table tbody tr{display:table-row!important;width:100%!important;min-height:0!important;height:auto!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
+ #tournamentTabContent .standings-group-card table tbody td{display:table-cell!important;width:auto!important;min-width:0!important;height:auto!important;min-height:0!important;max-height:none!important;padding:8px 2px!important;margin:0!important;border:0!important;border-bottom:1px solid rgba(125,200,247,.24)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;font-size:9px!important;line-height:1.2!important;text-align:center!important;vertical-align:middle!important;white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere!important;word-break:normal!important}
+ #tournamentTabContent .standings-group-card table tbody td:before{display:none!important;content:none!important}
+ #tournamentTabContent .standings-group-card table tbody td:nth-child(3){text-align:left!important}
+ #tournamentTabContent .standings-group-card table tbody td:nth-child(3) .bx-standing-drag{display:flex!important;align-items:center!important;gap:2px!important;min-width:0!important;max-width:100%!important;flex-wrap:nowrap!important}
+ #tournamentTabContent .standings-group-card table tbody td:nth-child(3) .player-link{display:inline!important;min-width:0!important;max-width:100%!important;padding:0!important;margin:0!important;font-size:9px!important;line-height:1.2!important;white-space:normal!important;overflow-wrap:anywhere!important}
+ #tournamentTabContent .standings-group-card table tbody td:nth-child(3) .bx-drag-grip{font-size:11px!important;flex:0 0 auto!important}
+ #tournamentTabContent .standings-group-card table tbody td .bx-total-points{font-size:10px!important}
+ #tournamentTabContent .standings-group-card table tbody td .standing-serial-select{width:100%!important;min-width:0!important;padding:2px!important;font-size:8px!important}
+ #tournamentTabContent .standings-group-card table tbody td .standing-edit-grid{display:flex!important;flex-wrap:wrap!important;gap:3px!important;min-width:0!important;width:100%!important}
+ #tournamentTabContent .standings-group-card table tbody td .standing-edit-grid label{font-size:8px!important;min-width:34px!important;flex:1 1 34px!important}
+ #tournamentTabContent .standings-group-card table tbody td .standing-edit-grid input{width:100%!important;min-width:0!important;padding:3px!important;font-size:9px!important}
+ #tournamentTabContent .standings-group-card table tbody td .standing-edit-grid button{font-size:8px!important;padding:4px!important;white-space:normal!important}
+}
+@media(max-width:420px){
+ #tournamentTabContent .standings-group-card table thead th{font-size:7px!important;padding:4px 1px!important}
+ #tournamentTabContent .standings-group-card table thead th:nth-child(1){width:6%}
+ #tournamentTabContent .standings-group-card table thead th:nth-child(2){width:10%}
+ #tournamentTabContent .standings-group-card table thead th:nth-child(3){width:27%}
+ #tournamentTabContent .standings-group-card table thead th:nth-child(n+4){width:8.14%}
+ #tournamentTabContent .standings-group-card table tbody td{font-size:8px!important;padding:7px 1px!important}
+ #tournamentTabContent .standings-group-card table tbody td:nth-child(3) .player-link{font-size:8px!important}
+ #tournamentTabContent .standings-group-card table tbody td .bx-total-points{font-size:9px!important}
+}
 </style>
 </head>
 <body>
