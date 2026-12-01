@@ -1422,6 +1422,37 @@ input,select,textarea{max-width:100%;min-width:0}
  #tournamentTabContent .standings-group-card table tbody td{grid-template-columns:minmax(0,34%) minmax(0,1fr)!important;min-height:34px!important;font-size:11px!important}
  #tournamentTabContent .standings-group-card table tbody td:before{font-size:10px!important}
 }
+
+/* Tournament Bladers: compact single-line player rows on phones, retaining podium colors. */
+@media(max-width:760px){
+ #tournamentTabContent .bx-tournament-bladers-list{width:100%;max-width:100%;min-width:0}
+ #tournamentTabContent .bx-tournament-bladers-list .table-scroll{width:100%;max-width:100%;overflow:visible!important}
+ #tournamentTabContent .bx-tournament-bladers-list table{display:block!important;width:100%!important;min-width:0!important;table-layout:fixed!important;white-space:normal!important}
+ #tournamentTabContent .bx-tournament-bladers-list thead{display:block!important;width:100%}
+ #tournamentTabContent .bx-tournament-bladers-list thead tr,#tournamentTabContent .bx-tournament-bladers-list tbody tr{display:grid!important;grid-template-columns:minmax(0,2.9fr) repeat(4,minmax(0,1fr))!important;align-items:center!important;gap:4px!important;width:100%!important;min-width:0!important;height:auto!important;min-height:48px!important;padding:6px 5px!important;margin:0!important;box-sizing:border-box!important}
+ #tournamentTabContent .bx-tournament-bladers-list thead th{display:block!important;min-width:0!important;padding:4px 2px!important;font-size:10px!important;line-height:1.2!important;text-align:center!important;white-space:normal!important}
+ #tournamentTabContent .bx-tournament-bladers-list thead th:first-child{text-align:left!important}
+ #tournamentTabContent .bx-tournament-bladers-list tbody{display:block!important;width:100%!important}
+ #tournamentTabContent .bx-tournament-bladers-list tbody td{display:flex!important;align-items:center!important;justify-content:center!important;min-width:0!important;width:auto!important;height:auto!important;min-height:38px!important;max-height:none!important;padding:4px 2px!important;margin:0!important;border:0!important;border-bottom:1px solid rgba(125,200,247,.24)!important;font-size:11px!important;line-height:1.2!important;text-align:center!important;white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere!important;box-sizing:border-box!important}
+ #tournamentTabContent .bx-tournament-bladers-list tbody td:before{display:none!important;content:none!important}
+ #tournamentTabContent .bx-tournament-bladers-list tbody td:first-child{justify-content:flex-start!important;flex-wrap:wrap!important;gap:4px!important;text-align:left!important}
+ #tournamentTabContent .bx-tournament-bladers-list tbody td:first-child .player-link{display:inline-flex!important;min-width:0!important;max-width:100%!important;padding:0!important;margin:0!important;white-space:normal!important;line-height:1.2!important;font-size:11px!important}
+ #tournamentTabContent .bx-tournament-bladers-list tbody td:first-child .bx-placement-medal{margin:0 2px!important;padding:1px 4px!important;font-size:8px!important;line-height:1.2!important}
+ #tournamentTabContent .bx-tournament-bladers-list tbody td:first-child .bx-main-match-deck-toggle{display:inline-flex!important;flex:0 0 auto!important;max-width:100%!important}
+ #tournamentTabContent .bx-tournament-bladers-list tbody td:first-child .bx-match-deck-blades{display:flex!important;flex-wrap:nowrap!important;gap:2px!important;margin:0!important}
+ #tournamentTabContent .bx-tournament-bladers-list tbody td:first-child .bx-match-blade-only{width:18px!important;height:18px!important;padding:1px!important}
+ #tournamentTabContent .bx-tournament-bladers-list tbody td .bx-total-points{font-size:12px!important}
+ #tournamentTabContent .bx-tournament-bladers-list tbody tr.bx-podium-row.gold>td{border-top:1px solid rgba(242,202,85,.62)!important;border-bottom:1px solid rgba(242,202,85,.62)!important}
+ #tournamentTabContent .bx-tournament-bladers-list tbody tr.bx-podium-row.silver>td{border-top:1px solid rgba(214,220,229,.58)!important;border-bottom:1px solid rgba(214,220,229,.58)!important}
+ #tournamentTabContent .bx-tournament-bladers-list tbody tr.bx-podium-row.bronze>td{border-top:1px solid rgba(205,139,85,.62)!important;border-bottom:1px solid rgba(205,139,85,.62)!important}
+}
+@media(max-width:420px){
+ #tournamentTabContent .bx-tournament-bladers-list thead tr,#tournamentTabContent .bx-tournament-bladers-list tbody tr{grid-template-columns:minmax(0,2.5fr) repeat(4,minmax(0,1fr))!important;gap:2px!important;padding:5px 3px!important}
+ #tournamentTabContent .bx-tournament-bladers-list thead th{font-size:9px!important}
+ #tournamentTabContent .bx-tournament-bladers-list tbody td{font-size:10px!important;min-height:36px!important}
+ #tournamentTabContent .bx-tournament-bladers-list tbody td:first-child .player-link{font-size:10px!important}
+ #tournamentTabContent .bx-tournament-bladers-list tbody td:first-child .bx-match-blade-only{width:16px!important;height:16px!important}
+}
 </style>
 </head>
 <body>
@@ -2206,7 +2237,7 @@ function renderTournamentTab(){
    const third=winnerOf(thirdMatch);if(third)medalByPlayer.set(third,{label:'3rd',kind:'bronze'});
    const placementOrder={'1st':1,'2nd':2,'3rd':3};
    rankedBladers.sort((a,b)=>(placementOrder[medalByPlayer.get(a.entry.player_id)?.label]||99)-(placementOrder[medalByPlayer.get(b.entry.player_id)?.label]||99)||Number(b.stats.points||0)-Number(a.stats.points||0)||Number(b.stats.w||0)-Number(a.stats.w||0)||a.index-b.index);
-   out='<h3>Bladers</h3><p class="muted">Podium finishers first (1st, 2nd, 3rd), followed by remaining Bladers ranked by points.</p>'+table(['Blader','Played','Wins','Losses','Points'],rankedBladers.map(({entry:e,stats:x})=>{const medal=medalByPlayer.get(e.player_id),cells=[playerButton(e.player_id,pName(e.player_id))+(medal?'<span class="bx-placement-medal '+medal.kind+'">'+medal.label+'</span>':'')+renderMainMatchDeck(e.deck||[]),x.played,x.w,x.l,'<span class="bx-total-points">'+x.points+'</span>'],html=row(cells);return medal?html.replace('<tr>','<tr class="bx-podium-row '+medal.kind+'">'):html;}));
+   out='<h3>Bladers</h3><p class="muted">Podium finishers first (1st, 2nd, 3rd), followed by remaining Bladers ranked by points.</p><div class="bx-tournament-bladers-list">'+table(['Blader','Played','Wins','Losses','Points'],rankedBladers.map(({entry:e,stats:x})=>{const medal=medalByPlayer.get(e.player_id),cells=[playerButton(e.player_id,pName(e.player_id))+(medal?'<span class="bx-placement-medal '+medal.kind+'">'+medal.label+'</span>':'')+renderMainMatchDeck(e.deck||[]),x.played,x.w,x.l,'<span class="bx-total-points">'+x.points+'</span>'],html=row(cells);return medal?html.replace('<tr>','<tr class="bx-podium-row '+medal.kind+'">'):html;}))+'</div>';
   }
  }
  const completedMatches=matches.filter(m=>!m.is_scheduled),stageCounts={group:completedMatches.filter(m=>m.group_id).length,r12:completedMatches.filter(m=>/round of 12|round 12/i.test(m.round_name||'')).length,quarter:completedMatches.filter(m=>/quarter|super 8/i.test(m.round_name||'')).length,semi:completedMatches.filter(m=>/semi/i.test(m.round_name||'')).length,final:completedMatches.filter(m=>/final/i.test(m.round_name||'')&&!/semi/i.test(m.round_name||'')).length};
