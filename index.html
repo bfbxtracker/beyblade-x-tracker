@@ -2347,6 +2347,7 @@ async function submitTournamentRegistration(){
   if(error)throw error;
   message.textContent='Registration submitted successfully. Your registration ID: '+id;
   button.textContent='Registered';button.disabled=true;
+  await loadMyRegistrationDecks();
   await loadActiveRegistration();
  }catch(e){message.textContent=e.message||'Could not submit registration.';button.disabled=false;button.textContent='Submit registration';}
 }
