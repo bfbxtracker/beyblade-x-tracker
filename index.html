@@ -2255,10 +2255,24 @@ function syncRegistrationNav(){const visible=!!activeRegistrationSettings?.is_op
 function registrationFormatDate(value){if(!value)return '';const raw=String(value).slice(0,10);const parts=raw.split('-');return parts.length===3&&parts[0].length===4?parts[2]+'-'+parts[1]+'-'+parts[0]:raw;}
 function registrationFormatTime(value){if(!value)return '';const parts=String(value).trim().split(':');if(parts.length<2)return String(value);const h=Number(parts[0]),m=parts[1].slice(0,2);if(!Number.isFinite(h)||h<0||h>23)return String(value);return ((h%12)||12)+':'+m+' '+(h>=12?'PM':'AM');}
 function registrationDateTime(value){if(!value)return '';const d=new Date(value);if(Number.isNaN(d.getTime()))return String(value);const date=registrationFormatDate(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'));const time=registrationFormatTime(String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'));return date+', '+time;}
-function registrationCatalogOptions(items,labelFn){return '<option value="">Choose '+labelFn+'</option>'+items.map(x=>'<option value="'+E(labelFn==='Bit'?x.code:(x.name||x.code))+'">'+E(labelFn==='Bit'?x.code+' · '+x.name:(x.name||x.code))+'</option>').join('');}
+function registrationDeckPickerMarkup(n,part){
+ const cap=part[0].toUpperCase()+part.slice(1),id='registrationDeck'+n+cap;
+ return '<div class="blade-picker-field"><label>'+cap+'</label><input type="hidden" id="'+id+'" data-registration-deck="'+n+'" data-part="'+part+'"><button type="button" class="blade-picker-trigger" id="'+id+'Trigger" aria-expanded="false"><span class="selected-blade" id="'+id+'Selected">Choose '+cap+'</span><span class="blade-picker-arrow">▾</span></button><div class="blade-picker hide" id="'+id+'Picker"><input type="search" id="'+id+'Search" placeholder="Search '+cap+'…" autocomplete="off"><div class="blade-picker-count" id="'+id+'Count"></div><div class="blade-picker-options" id="'+id+'Options"></div></div></div>';
+}
+function renderRegistrationDeckPicker(n,part,selected=''){
+ const cap=part[0].toUpperCase()+part.slice(1),id='registrationDeck'+n+cap,field=$(id),label=$(id+'Selected'),search=$(id+'Search'),count=$(id+'Count'),options=$(id+'Options');
+ if(!field||!label||!search||!count||!options)return;
+ const q=(search.value||'').trim().toLowerCase(),source=part==='blade'?BLADE_CATALOG:part==='ratchet'?RATCHET_CATALOG:BIT_CATALOG;
+ const items=source.filter(x=>part==='blade'?(!q||x.name.toLowerCase().includes(q)||x.series.toLowerCase().includes(q)):part==='ratchet'?(!q||x.name.toLowerCase().includes(q)):(!q||x.code.toLowerCase().includes(q)||x.name.toLowerCase().includes(q)));
+ field.value=selected||'';
+ const chosen=source.find(x=>(part==='bit'?x.code:x.name)===selected);
+ label.innerHTML=chosen?'<img loading="lazy" decoding="async" src="'+E(chosen.image)+'" alt=""><span>'+E(part==='bit'?chosen.code+' — '+chosen.name:chosen.name)+'</span>':'Choose '+cap;
+ const none=part==='ratchet'?'<button type="button" class="blade-option '+(!selected?'active':'')+'" data-registration-deck-value="" data-registration-deck-slot="'+n+'" data-registration-deck-part="'+part+'"><span><strong>No Ratchet</strong><small>Leave this slot blank</small></span></button>':'';
+ count.textContent=items.length+(part==='ratchet'?1:0)+' '+cap+'s shown';
+ options.innerHTML=none+items.map(x=>{const value=part==='bit'?x.code:x.name,title=part==='bit'?x.code+' — '+x.name:x.name,sub=part==='blade'?x.series:cap;return '<button type="button" class="blade-option '+(value===selected?'active':'')+'" data-registration-deck-value="'+E(value)+'" data-registration-deck-slot="'+n+'" data-registration-deck-part="'+part+'"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="'+E(x.image)+'" alt="'+E(title)+'"><span><strong>'+E(title)+'</strong><small>'+E(sub)+'</small></span></button>';}).join('')||none||'<div class="empty">No matching '+cap+'s.</div>';
+}
 function registrationDeckMarkup(){
- const bladeOpts=registrationCatalogOptions(BLADE_CATALOG,'Blade'),ratchetOpts=registrationCatalogOptions(RATCHET_CATALOG,'Ratchet'),bitOpts=registrationCatalogOptions(BIT_CATALOG,'Bit');
- return '<label class="checkbox-row" style="display:flex;align-items:center;gap:9px;margin:14px 0"><input type="checkbox" id="registrationAddDeck"> Add my tournament deck (optional)</label><div id="registrationDeckBuilder" class="hide"><p class="registration-private-note">Your deck is private. Only you and the Main Admin can view it after submission.</p><div class="registration-deck-grid">'+[1,2,3].map(n=>'<div class="registration-deck-slot"><strong>Combo '+n+'</strong><img id="registrationDeckImage'+n+'" src="" alt="Selected parts preview" class="hide"><label>Blade</label><select data-registration-deck="'+n+'" data-part="blade">'+bladeOpts+'</select><label>Ratchet</label><select data-registration-deck="'+n+'" data-part="ratchet">'+ratchetOpts+'</select><label>Bit</label><select data-registration-deck="'+n+'" data-part="bit">'+bitOpts+'</select></div>').join('')+'</div></div>';
+ return '<label class="checkbox-row" style="display:flex;align-items:center;gap:9px;margin:14px 0"><input type="checkbox" id="registrationAddDeck"> Add my tournament deck (optional)</label><div id="registrationDeckBuilder" class="hide"><p class="registration-private-note">Your deck is private. Only you and the Main Admin can view it after submission.</p><div class="registration-deck-grid">'+[1,2,3].map(n=>'<div class="registration-deck-slot"><strong>Combo '+n+'</strong>'+['blade','ratchet','bit'].map(part=>registrationDeckPickerMarkup(n,part)).join('')+'</div>').join('')+'</div></div>';
 }
 function renderRegistrationPage(){
  const host=$('registrationPublicContent');if(!host)return;
@@ -2278,7 +2292,13 @@ function renderRegistrationPage(){
  '<div class="actions" style="margin-top:16px"><button type="button" class="primary" id="submitTournamentRegistration" '+(isVerified&&!profile?'disabled':'')+'>Submit registration</button></div><p id="registrationSubmitMessage" class="muted" aria-live="polite"></p></div>');
  if(isVerified&&profile){
   $('registrationAddDeck')?.addEventListener('change',e=>$('registrationDeckBuilder')?.classList.toggle('hide',!e.target.checked));
-  host.querySelectorAll('[data-registration-deck]').forEach(sel=>sel.addEventListener('change',()=>{const n=sel.dataset.registrationDeck,slot=host.querySelector('#registrationDeckImage'+n),parts=[...host.querySelectorAll('[data-registration-deck="'+n+'"]')];const values=Object.fromEntries(parts.map(x=>[x.dataset.part,x.value]));const b=BLADE_CATALOG.find(x=>x.name===values.blade),r=RATCHET_CATALOG.find(x=>x.name===values.ratchet),bit=BIT_CATALOG.find(x=>x.code===values.bit);const img=b?.image||r?.image||bit?.image||'';if(slot){slot.src=img;slot.classList.toggle('hide',!img);}}));
+  [1,2,3].forEach(n=>['blade','ratchet','bit'].forEach(part=>{
+   const cap=part[0].toUpperCase()+part.slice(1),id='registrationDeck'+n+cap,trigger=$(id+'Trigger'),panel=$(id+'Picker'),search=$(id+'Search'),options=$(id+'Options'),field=$(id);
+   renderRegistrationDeckPicker(n,part,'');
+   trigger?.addEventListener('click',()=>{const opening=panel.classList.contains('hide');host.querySelectorAll('.registration-deck-slot .blade-picker').forEach(p=>p.classList.add('hide'));host.querySelectorAll('.registration-deck-slot .blade-picker-trigger').forEach(b=>b.setAttribute('aria-expanded','false'));panel.classList.toggle('hide',!opening);trigger.setAttribute('aria-expanded',String(opening));if(opening){renderRegistrationDeckPicker(n,part,field.value);search.focus();}});
+   search?.addEventListener('input',()=>renderRegistrationDeckPicker(n,part,field.value));
+   options?.addEventListener('click',e=>{const option=e.target.closest('[data-registration-deck-value]');if(!option)return;renderRegistrationDeckPicker(n,part,option.dataset.registrationDeckValue);search.value='';panel.classList.add('hide');trigger.setAttribute('aria-expanded','false');});
+  }));
  }
  $('submitTournamentRegistration')?.addEventListener('click',submitTournamentRegistration);
 }
