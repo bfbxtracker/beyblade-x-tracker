@@ -1684,43 +1684,44 @@ input,select,textarea{max-width:100%;min-width:0}
  #playersDirectory td:first-child .player-real-name{display:inline!important;font-size:8px!important;white-space:normal!important}
 }
 
-/* Final mobile navigation override: prevent Tournaments label overlapping adjacent tabs */
+/* Mobile navigation: retain compact side-by-side tabs and restore readable label sizing */
 @media(max-width:600px){
  #nav.nav{
   display:flex!important;
+  flex-direction:row!important;
   flex-wrap:wrap!important;
   align-items:stretch!important;
+  justify-content:flex-start!important;
   gap:5px!important;
   width:100%!important;
   max-width:100%!important;
-  overflow:visible!important;
  }
  #nav.nav button{
+  display:inline-flex!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  justify-content:center!important;
   box-sizing:border-box!important;
+  width:auto!important;
   min-width:0!important;
-  max-width:100%!important;
-  padding:8px 5px!important;
-  font-size:10px!important;
-  line-height:1.2!important;
-  letter-spacing:-.15px!important;
+  max-width:none!important;
+  padding:8px 8px!important;
+  font-size:11px!important;
+  line-height:1.25!important;
+  letter-spacing:0!important;
   white-space:nowrap!important;
-  overflow:hidden!important;
+  overflow:visible!important;
   text-overflow:clip!important;
   text-align:center!important;
  }
  #nav.nav button[data-view="tournaments"]{
-  flex:0 0 90px!important;
-  width:90px!important;
-  min-width:90px!important;
-  max-width:90px!important;
-  padding:8px 3px!important;
-  font-size:9px!important;
-  letter-spacing:-.35px!important;
-  transform:none!important;
+  flex:0 0 82px!important;
+  width:82px!important;
+  min-width:82px!important;
+  padding-left:4px!important;
+  padding-right:4px!important;
+  font-size:10.5px!important;
  }
- #nav.nav button[data-view="overview"]{flex:0 0 67px!important;width:67px!important}
- #nav.nav button[data-view="matches"]{flex:0 0 60px!important;width:60px!important}
- #nav.nav button[data-view="rankings"]{flex:0 0 66px!important;width:66px!important}
 }
 </style>
 </head>
