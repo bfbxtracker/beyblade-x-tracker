@@ -1684,7 +1684,7 @@ input,select,textarea{max-width:100%;min-width:0}
  #playersDirectory td:first-child .player-real-name{display:inline!important;font-size:8px!important;white-space:normal!important}
 }
 
-/* Mobile navigation: retain compact side-by-side tabs and restore readable label sizing */
+/* Mobile navigation: restore the original side-by-side tab layout and readable font */
 @media(max-width:600px){
  #nav.nav{
   display:flex!important;
@@ -1696,31 +1696,29 @@ input,select,textarea{max-width:100%;min-width:0}
   width:100%!important;
   max-width:100%!important;
  }
- #nav.nav button{
+ #nav.nav button,
+ #nav.nav button[data-view="tournaments"],
+ #nav.nav button[data-view="overview"],
+ #nav.nav button[data-view="matches"],
+ #nav.nav button[data-view="rankings"]{
   display:inline-flex!important;
   flex:0 0 auto!important;
-  align-items:center!important;
-  justify-content:center!important;
   box-sizing:border-box!important;
   width:auto!important;
   min-width:0!important;
   max-width:none!important;
-  padding:8px 8px!important;
-  font-size:11px!important;
-  line-height:1.25!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding:8px 10px!important;
+  font-size:14px!important;
+  font-weight:600!important;
   letter-spacing:0!important;
+  line-height:1.4!important;
   white-space:nowrap!important;
   overflow:visible!important;
   text-overflow:clip!important;
   text-align:center!important;
- }
- #nav.nav button[data-view="tournaments"]{
-  flex:0 0 82px!important;
-  width:82px!important;
-  min-width:82px!important;
-  padding-left:4px!important;
-  padding-right:4px!important;
-  font-size:10.5px!important;
+  transform:none!important;
  }
 }
 </style>
