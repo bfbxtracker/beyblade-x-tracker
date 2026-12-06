@@ -233,15 +233,37 @@ tr,td,th{border-color:#26394A!important}
 }
 #tournamentTabContent .tournament-group-card>.tournament-blader-chip:last-of-type{border-bottom:0}
 #tournamentTabContent .tournament-group-card>.tournament-blader-chip .player-link{
- display:block;
- flex:1 1 auto;
- min-width:0;
- text-align:left;
- line-height:1.25;
+ display:flex!important;
+ flex:1 1 0!important;
+ align-items:center!important;
+ width:auto!important;
+ min-width:90px!important;
+ max-width:none!important;
+ text-align:left!important;
+ line-height:1.25!important;
  font-size:12px!important;
- white-space:nowrap;
- overflow:hidden;
- text-overflow:ellipsis;
+ white-space:nowrap!important;
+ overflow:visible!important;
+ text-overflow:clip!important;
+ visibility:visible!important;
+ opacity:1!important;
+}
+#tournamentTabContent .tournament-group-card>.tournament-blader-chip .player-link .player-identity{
+ display:inline-flex!important;
+ align-items:baseline!important;
+ min-width:0!important;
+ max-width:100%!important;
+ gap:3px!important;
+ visibility:visible!important;
+ opacity:1!important;
+}
+#tournamentTabContent .tournament-group-card>.tournament-blader-chip .player-link .player-blader-name{
+ display:inline!important;
+ color:#f2ffff!important;
+ visibility:visible!important;
+ opacity:1!important;
+ font-size:12px!important;
+ font-weight:700!important;
 }
 #tournamentTabContent .tournament-group-card>.tournament-blader-chip .bx-match-deck-blades{
  display:flex;
