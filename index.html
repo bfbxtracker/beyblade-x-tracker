@@ -212,57 +212,79 @@ tr,td,th{border-color:#26394A!important}
 .tournament-group-card{border:1px solid #304447;border-left:4px solid #7DC8F7;background:#101819;border-radius:5px;padding:15px;margin:12px 0}
 .tournament-blader-chip{display:inline-block;padding:7px 10px;margin:4px;background:#14283B;border:1px solid #2c5558;border-radius:3px;color:#e7fbfc}
 
-/* Group stage: keep every Blader card in a shared horizontal row */
+/* Group stage: compact one-player-per-line rows with clickable deck images */
 #tournamentTabContent .tournament-group-card>.tournament-blader-chip{
- display:inline-flex;
- flex-direction:column;
- vertical-align:top;
+ display:flex;
+ flex-direction:row;
+ align-items:center;
+ justify-content:space-between;
  box-sizing:border-box;
- width:calc(33.333% - 11px);
- min-width:0;
- min-height:0;
- padding:9px 10px;
- margin:4px;
- gap:5px;
- border-radius:9px;
- overflow:hidden;
-}
-#tournamentTabContent .tournament-group-card>.tournament-blader-chip .player-link{
- display:block;
  width:100%;
  min-width:0;
+ min-height:0;
+ padding:6px 8px;
+ margin:0;
+ gap:8px;
+ border:0;
+ border-bottom:1px solid rgba(125,200,247,.22);
+ border-radius:0;
+ background:transparent;
+ overflow:visible;
+}
+#tournamentTabContent .tournament-group-card>.tournament-blader-chip:last-of-type{border-bottom:0}
+#tournamentTabContent .tournament-group-card>.tournament-blader-chip .player-link{
+ display:block;
+ flex:1 1 auto;
+ min-width:0;
  text-align:left;
- line-height:1.3;
+ line-height:1.25;
+ font-size:12px!important;
+ white-space:nowrap;
+ overflow:hidden;
+ text-overflow:ellipsis;
 }
 #tournamentTabContent .tournament-group-card>.tournament-blader-chip .bx-match-deck-blades{
  display:flex;
+ flex:0 0 auto;
  flex-direction:row;
  gap:4px;
- margin:1px 0 2px;
+ margin:0;
  padding:0;
 }
-#tournamentTabContent .tournament-group-card>.tournament-blader-chip .bx-match-deck-names{
- display:block;
- width:100%;
- box-sizing:border-box;
- padding:5px 7px;
- margin-top:2px;
- border:1px solid rgba(67,190,198,.18);
- border-radius:7px;
- background:rgba(8,17,23,.48);
+#tournamentTabContent .tournament-group-card>.tournament-blader-chip .bx-match-deck-names{display:none!important}
+#tournamentTabContent .tournament-group-card>.tournament-blader-chip .bx-match-blade-only{border-radius:5px}
+#tournamentTabContent .group-deck-toggle{
+ display:flex;
+ flex:0 0 auto;
+ align-items:center;
+ gap:4px;
+ padding:0;
+ border:0;
+ background:transparent;
+ cursor:pointer;
+}
+#tournamentTabContent .group-deck-toggle .bx-match-blade-only{width:27px;height:27px}
+#tournamentTabContent .group-deck-toggle .bx-match-blade-only img{width:100%;height:100%;object-fit:cover}
+.group-deck-popover{
+ position:absolute;
+ z-index:30;
+ left:8px;
+ right:8px;
+ top:calc(100% + 5px);
+ padding:9px 11px;
+ border:1px solid #43BEC6;
+ border-radius:8px;
+ background:#081318;
  color:#e7fbfc;
- font-size:10px!important;
- line-height:1.4;
- overflow-wrap:anywhere;
+ box-shadow:0 8px 24px rgba(0,0,0,.55);
+ font-size:11px;
+ line-height:1.5;
 }
-#tournamentTabContent .tournament-group-card>.tournament-blader-chip .bx-match-blade-only{
- border-radius:6px;
-}
-@media(max-width:900px){
- #tournamentTabContent .tournament-group-card>.tournament-blader-chip{width:calc(50% - 11px)}
-}
+.group-deck-popover strong{color:#7DC8F7}
+.tournament-group-card>.tournament-blader-chip{position:relative}
 @media(max-width:560px){
- #tournamentTabContent .tournament-group-card>.tournament-blader-chip{width:calc(100% - 8px)}
+ #tournamentTabContent .tournament-group-card>.tournament-blader-chip{padding:6px 5px;gap:5px}
+ #tournamentTabContent .group-deck-toggle .bx-match-blade-only{width:25px;height:25px}
 }
 @media(max-width:520px){.tournament-tabs{gap:3px}.tournament-tabs button{padding:9px 2px;font-size:10px}}
 
@@ -1773,11 +1795,29 @@ function readKnockoutDeck(fd,side){
  if(parts.some(x=>!x.blade||!x.bit))throw new Error('Complete all three Blade and Bit selections for Blader '+side+'. Ratchets are optional.');
  return parts;
 }
-function renderKnockoutDeck(deck){
+function renderKnockoutDeck(deck,groupInteractive=false){
  let parts=[];try{parts=Array.isArray(deck)?deck:JSON.parse(deck||'[]');}catch{}
  if(!parts.length)return '';
- return '<div class="bx-match-deck bx-match-deck-blades" aria-label="Three Beyblade deck">'+parts.slice(0,3).map((part,i)=>{const blade=BLADE_CATALOG.find(x=>x.name.toLowerCase()===String(part.blade||'').toLowerCase());return '<span class="bx-match-blade-only">'+(blade?.image?'<img loading="lazy" decoding="async" src="'+E(blade.image)+'" alt="'+E(part.blade||'')+'">':'<span class="bx-match-blade-fallback"></span>')+'</span>';}).join('')+'</div><small class="bx-match-deck-names">'+parts.slice(0,3).map(part=>E([part.blade,part.ratchet,part.bit].filter(Boolean).join(' · '))).join(' | ')+'</small>';
+ const images=parts.slice(0,3).map(part=>{const blade=BLADE_CATALOG.find(x=>x.name.toLowerCase()===String(part.blade||'').toLowerCase());return '<span class="bx-match-blade-only">'+(blade?.image?'<img loading="lazy" decoding="async" src="'+E(blade.image)+'" alt="'+E(part.blade||'')+'">':'<span class="bx-match-blade-fallback"></span>')+'</span>';}).join('');
+ if(groupInteractive)return '<button type="button" class="group-deck-toggle" data-group-deck-toggle data-group-deck="'+E(JSON.stringify(parts.slice(0,3)))+'" aria-label="Show deck combo details">'+images+'</button>';
+ return '<div class="bx-match-deck bx-match-deck-blades" aria-label="Three Beyblade deck">'+images+'</div><small class="bx-match-deck-names">'+parts.slice(0,3).map(part=>E([part.blade,part.ratchet,part.bit].filter(Boolean).join(' · '))).join(' | ')+'</small>';
 }
+document.addEventListener('click',e=>{
+ const toggle=e.target.closest('[data-group-deck-toggle]');
+ if(!toggle)return;
+ const row=toggle.closest('.tournament-blader-chip');
+ if(!row)return;
+ const existing=row.querySelector('.group-deck-popover');
+ if(existing){existing.remove();return;}
+ document.querySelectorAll('.group-deck-popover').forEach(node=>node.remove());
+ let parts=[];try{parts=JSON.parse(toggle.dataset.groupDeck||'[]');}catch{}
+ if(!parts.length)return;
+ const popup=document.createElement('div');
+ popup.className='group-deck-popover';
+ popup.innerHTML=parts.map((part,i)=>'<div><strong>Combo '+(i+1)+':</strong> '+[part.blade,part.ratchet,part.bit].filter(Boolean).map(E).join(' · ')+'</div>').join('');
+ row.appendChild(popup);
+ window.setTimeout(()=>{if(popup.isConnected)popup.remove();},6000);
+});
 function renderMainMatchDeck(deck){
  if(!deckImagesVisible)return '';
  let parts=[];try{parts=Array.isArray(deck)?deck:JSON.parse(deck||'[]');}catch{}
@@ -2209,7 +2249,7 @@ function renderTournamentTab(){
   if(selectedTournamentTab==='groups'){
    out='<h3>Groups</h3><p class="muted">Players registered in each group.</p>';
    if(!groups.length)out+='<div class="empty">No groups have been created for this tournament yet.</div>';
-   groups.forEach(g=>{const players=entries.filter(e=>e.group_id===g.id);out+='<div class="tournament-group-card"><h3>'+E(g.name)+' <small class="muted">'+players.length+' bladers</small></h3>'+(players.length?players.map((e,i)=>'<span class="tournament-blader-chip"><span class="bx-group-serial">'+(i+1)+'</span>'+playerButton(e.player_id,pName(e.player_id))+renderKnockoutDeck(e.deck)+'</span>').join(''):'<p class="muted">No players assigned yet.</p>')+((isSuperAdmin||isSinanContentAdmin)?'<button type="button" class="small danger" data-tournament-tab-delete-group="'+E(g.id)+'">Delete group</button>':'')+'</div>';});
+   groups.forEach(g=>{const players=entries.filter(e=>e.group_id===g.id);out+='<div class="tournament-group-card"><h3>'+E(g.name)+' <small class="muted">'+players.length+' bladers</small></h3>'+(players.length?players.map((e,i)=>'<div class="tournament-blader-chip"><span class="bx-group-serial">'+(i+1)+'</span>'+playerButton(e.player_id,pName(e.player_id))+renderKnockoutDeck(e.deck,true)+'</div>').join(''):'<p class="muted">No players assigned yet.</p>')+((isSuperAdmin||isSinanContentAdmin)?'<button type="button" class="small danger" data-tournament-tab-delete-group="'+E(g.id)+'">Delete group</button>':'')+'</div>';});
    const unassigned=entries.filter(e=>!e.group_id);if(unassigned.length)out+='<div class="tournament-group-card"><h3>Unassigned</h3>'+unassigned.map(e=>'<span class="tournament-blader-chip">'+playerButton(e.player_id,pName(e.player_id))+'</span>').join('')+'</div>';
    out+=tournamentAdminGroupControls(id,groups,entries);
   }else if(selectedTournamentTab==='matches'){
