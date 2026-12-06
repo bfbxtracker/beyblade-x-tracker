@@ -1721,6 +1721,11 @@ input,select,textarea{max-width:100%;min-width:0}
   transform:none!important;
  }
 }
+
+/* Hidden navigation controls must remain hidden despite mobile inline-flex rules */
+@media(max-width:600px){
+ #nav.nav button.hide{display:none!important}
+}
 </style>
 </head>
 <body>
