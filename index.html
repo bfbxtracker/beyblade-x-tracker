@@ -1683,6 +1683,45 @@ input,select,textarea{max-width:100%;min-width:0}
  #playersDirectory td:first-child .player-blader-name{font-size:11px!important;white-space:normal!important;overflow-wrap:anywhere!important}
  #playersDirectory td:first-child .player-real-name{display:inline!important;font-size:8px!important;white-space:normal!important}
 }
+
+/* Final mobile navigation override: prevent Tournaments label overlapping adjacent tabs */
+@media(max-width:600px){
+ #nav.nav{
+  display:flex!important;
+  flex-wrap:wrap!important;
+  align-items:stretch!important;
+  gap:5px!important;
+  width:100%!important;
+  max-width:100%!important;
+  overflow:visible!important;
+ }
+ #nav.nav button{
+  box-sizing:border-box!important;
+  min-width:0!important;
+  max-width:100%!important;
+  padding:8px 5px!important;
+  font-size:10px!important;
+  line-height:1.2!important;
+  letter-spacing:-.15px!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:clip!important;
+  text-align:center!important;
+ }
+ #nav.nav button[data-view="tournaments"]{
+  flex:0 0 90px!important;
+  width:90px!important;
+  min-width:90px!important;
+  max-width:90px!important;
+  padding:8px 3px!important;
+  font-size:9px!important;
+  letter-spacing:-.35px!important;
+  transform:none!important;
+ }
+ #nav.nav button[data-view="overview"]{flex:0 0 67px!important;width:67px!important}
+ #nav.nav button[data-view="matches"]{flex:0 0 60px!important;width:60px!important}
+ #nav.nav button[data-view="rankings"]{flex:0 0 66px!important;width:66px!important}
+}
 </style>
 </head>
 <body>
