@@ -1733,6 +1733,58 @@ input,select,textarea{max-width:100%;min-width:0}
 .hero-detail-background-upload{display:inline-flex;align-items:center;justify-content:center;margin:0;padding:9px 13px;border:1px solid var(--blue);border-radius:9px;background:#10283a;color:var(--blue);font-weight:800;cursor:pointer}
 body.has-site-background{background-color:#050505!important;background-image:linear-gradient(rgba(3,7,9,.84),rgba(3,7,9,.88)),var(--site-background-image)!important;background-position:center center!important;background-size:cover!important;background-repeat:no-repeat!important;background-attachment:fixed!important}
 @media(max-width:600px){.hero-detail-background-preview{min-height:100px}.hero-detail-background-upload{font-size:12px}}
+
+/* Mobile masthead: pin Community Rules to the upper-right corner */
+@media(max-width:600px){
+ .top .brand{
+  position:relative!important;
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  width:100%!important;
+  min-height:58px!important;
+  box-sizing:border-box!important;
+  padding-right:112px!important;
+  gap:8px!important;
+ }
+ .top .brand-mark{
+  width:48px!important;
+  height:48px!important;
+  flex:0 0 48px!important;
+ }
+ .top .brand-copy{
+  flex:1 1 auto!important;
+  min-width:0!important;
+  max-width:100%!important;
+ }
+ .top .brand-copy h1{
+  font-size:clamp(14px,4.4vw,20px)!important;
+  white-space:nowrap!important;
+ }
+ .top .community-rules-trigger{
+  position:absolute!important;
+  top:0!important;
+  right:0!important;
+  align-self:auto!important;
+  width:104px!important;
+  min-width:104px!important;
+  max-width:104px!important;
+  margin:0!important;
+  padding:7px 5px!important;
+  font-size:9px!important;
+  line-height:1.25!important;
+  letter-spacing:0!important;
+  white-space:normal!important;
+  z-index:2!important;
+ }
+}
+@media(max-width:360px){
+ .top .brand{padding-right:98px!important;gap:6px!important}
+ .top .brand-mark{width:42px!important;height:42px!important;flex-basis:42px!important}
+ .top .community-rules-trigger{width:92px!important;min-width:92px!important;max-width:92px!important;font-size:8px!important}
+ .top .brand-copy h1{font-size:14px!important}
+}
 </style>
 </head>
 <body>
