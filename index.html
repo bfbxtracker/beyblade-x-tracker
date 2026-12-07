@@ -2043,6 +2043,8 @@ function removeMetaImageWhiteBackground(img){
  };
  if(img.complete&&img.naturalWidth)process();else img.addEventListener('load',process,{once:true});
 }
+// The Meta thumbnails use an inline onload hook, so expose the handler on window.
+window.removeMetaImageWhiteBackground=removeMetaImageWhiteBackground;
 function metaPartMarkup(kind,value){
  const label=String(value||'').trim();if(!label)return '—';
  let item=null;
