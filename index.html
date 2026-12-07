@@ -2013,11 +2013,11 @@ const RATCHET_CATALOG = [
 "3-60","3-70","3-80","3-85","4-50","4-55","4-60","4-70","4-80",
 "5-60","5-70","5-80","6-60","6-70","6-80","7-55","7-60","7-70","7-80",
 "8-70","8-80","9-60","9-65","9-70","9-80","M-85"
-].map(name=>({name,image:'https://img.beybladehub.app/ratchets/'+name+'.webp'}));
+].map(name=>({name,image:'https://raw.githubusercontent.com/Sun-After-the-Reign/Beyblade-X-Parts-Image-Database/master/Ratchet/Base/'+encodeURIComponent(name)+'.png'}));
 
 const BIT_CATALOG = ["A","B","BS","C","D","DB","DS","E","F","FB","FF","G","GB","GF","GN","GP","GR","GU","H","HN","HT","I","J","K","L","LF","LO","LR","M","MN","N","Nr","O","Op","P","Q","R","RA","S","T","TK","TP","Tr","U","UF","UN","V","W","WB","WW","Y","Z"].map(code=>({code,name:({
 "A":"Accel","B":"Ball","BS":"Bound Spike","C":"Cyclone","D":"Dot","DB":"Disk Ball","DS":"Disk Spike","E":"Elevate","F":"Flat","FB":"Free Ball","FF":"Free Flat","G":"Glide","GB":"Glide Ball","GF":"Glide Flat","GN":"Glide Needle","GP":"Glide Point","GR":"Glide Rush","GU":"Glide Unite","H":"Hexa","HN":"High Needle","HT":"High Taper","I":"Ignition","J":"Jolt","K":"Kick","L":"Level","LF":"Launch Flat","LO":"Low Orb","LR":"Low Rush","M":"Merge","MN":"Metal Needle","N":"Needle","Nr":"Narrow","O":"Orb","Op":"Operate","P":"Point","Q":"Quake","R":"Rush","RA":"Rubber Accel","S":"Spike","T":"Taper","TK":"Taper Kick","TP":"Taper Point","Tr":"Turbo","U":"Unite","UF":"Under Flat","UN":"Under Needle","V":"Vortex","W":"Wedge","WB":"Wall Ball","WW":"Wall Wedge","Y":"Yielding","Z":"Zap"
-})[code]||code,image:'https://img.beybladehub.app/bits/'+code+'.webp'}));
+})[code]||code,image:'https://raw.githubusercontent.com/Sun-After-the-Reign/Beyblade-X-Parts-Image-Database/master/Bit/Base/'+encodeURIComponent(({ 'DB':'Disc Ball','DS':'Disc Spike','GR':'Gear Rush','GU':'Gear Unite','GP':'Gear Point','GB':'Gear Ball','GF':'Gear Flat','GN':'Gear Needle','RA':'Rubber Accel','FB':'Free Ball','FF':'Free Flat','HN':'High Needle','HT':'High Taper','LF':'Low Flat','LO':'Low Orb','LR':'Low Rush','MN':'Metal Needle','Nr':'Narrow','Op':'Operate','TP':'Trans Point','TK':'Trans Kick','Tr':'Turbo','UF':'Under Flat','UN':'Under Needle','WB':'Wall Ball','WW':'Wall Wedge','BS':'Bound Spike' }[code]||({ 'A':'Accel','B':'Ball','C':'Cyclone','D':'Dot','E':'Elevate','F':'Flat','G':'Glide','H':'Hexa','I':'Ignition','J':'Jolt','K':'Kick','L':'Level','M':'Merge','N':'Needle','O':'Orb','P':'Point','Q':'Quake','R':'Rush','S':'Spike','T':'Taper','U':'Unite','V':'Vortex','W':'Wedge','Y':'Yielding','Z':'Zap' }[code]||code))) +'.png'}));
 
 function metaPartMarkup(kind,value){
  const label=String(value||'').trim();if(!label)return '—';
