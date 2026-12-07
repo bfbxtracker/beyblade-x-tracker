@@ -1788,7 +1788,7 @@ body.has-site-background{background-color:#050505!important;background-image:lin
 
 /* Meta combo database: component thumbnails beside their names */
 #combosTable .meta-part-cell{display:inline-flex;align-items:center;gap:8px;min-width:0;white-space:nowrap}
-#combosTable .meta-part-image{display:block;width:34px;height:34px;flex:0 0 34px;object-fit:contain;object-position:center;border-radius:6px;background:transparent!important;mix-blend-mode:multiply;}
+#combosTable .meta-part-image{display:block;width:34px;height:34px;flex:0 0 34px;object-fit:contain;object-position:center;border-radius:6px;background:transparent!important;mix-blend-mode:normal!important;}
 #combosTable td{vertical-align:middle}
 @media(max-width:600px){
  #combosTable .meta-part-cell{gap:5px;font-size:11px}
@@ -2019,6 +2019,30 @@ const BIT_CATALOG = ["A","B","BS","C","D","DB","DS","E","F","FB","FF","G","GB","
 "A":"Accel","B":"Ball","BS":"Bound Spike","C":"Cyclone","D":"Dot","DB":"Disk Ball","DS":"Disk Spike","E":"Elevate","F":"Flat","FB":"Free Ball","FF":"Free Flat","G":"Glide","GB":"Glide Ball","GF":"Glide Flat","GN":"Glide Needle","GP":"Glide Point","GR":"Glide Rush","GU":"Glide Unite","H":"Hexa","HN":"High Needle","HT":"High Taper","I":"Ignition","J":"Jolt","K":"Kick","L":"Level","LF":"Launch Flat","LO":"Low Orb","LR":"Low Rush","M":"Merge","MN":"Metal Needle","N":"Needle","Nr":"Narrow","O":"Orb","Op":"Operate","P":"Point","Q":"Quake","R":"Rush","RA":"Rubber Accel","S":"Spike","T":"Taper","TK":"Taper Kick","TP":"Taper Point","Tr":"Turbo","U":"Unite","UF":"Under Flat","UN":"Under Needle","V":"Vortex","W":"Wedge","WB":"Wall Ball","WW":"Wall Wedge","Y":"Yielding","Z":"Zap"
 })[code]||code,image:'https://raw.githubusercontent.com/Sun-After-the-Reign/Beyblade-X-Parts-Image-Database/master/Bit/Base/'+encodeURIComponent(({ 'DB':'Disc Ball','DS':'Disc Spike','GR':'Gear Rush','GU':'Gear Unite','GP':'Gear Point','GB':'Gear Ball','GF':'Gear Flat','GN':'Gear Needle','RA':'Rubber Accel','FB':'Free Ball','FF':'Free Flat','HN':'High Needle','HT':'High Taper','LF':'Low Flat','LO':'Low Orb','LR':'Low Rush','MN':'Metal Needle','Nr':'Narrow','Op':'Operate','TP':'Trans Point','TK':'Trans Kick','Tr':'Turbo','UF':'Under Flat','UN':'Under Needle','WB':'Wall Ball','WW':'Wall Wedge','BS':'Bound Spike' }[code]||({ 'A':'Accel','B':'Ball','C':'Cyclone','D':'Dot','E':'Elevate','F':'Flat','G':'Glide','H':'Hexa','I':'Ignition','J':'Jolt','K':'Kick','L':'Level','M':'Merge','N':'Needle','O':'Orb','P':'Point','Q':'Quake','R':'Rush','S':'Spike','T':'Taper','U':'Unite','V':'Vortex','W':'Wedge','Y':'Yielding','Z':'Zap' }[code]||code))) +'.png'}));
 
+function removeMetaImageWhiteBackground(img){
+ if(!img||img.dataset.bgProcessed||img.dataset.bgProcessing)return;
+ const process=()=>{
+  if(!img.isConnected||!img.naturalWidth||!img.naturalHeight)return;
+  img.dataset.bgProcessing='1';
+  try{
+   const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+   const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);
+   const frame=ctx.getImageData(0,0,canvas.width,canvas.height),pixels=frame.data;
+   for(let i=0;i<pixels.length;i+=4){
+    const r=pixels[i],g=pixels[i+1],b=pixels[i+2];
+    const whiteness=Math.min(r,g,b);
+    const spread=Math.max(r,g,b)-whiteness;
+    if(whiteness>218&&spread<42){
+     const alpha=Math.max(0,Math.min(255,Math.round((255-whiteness)*255/37)));
+     pixels[i+3]=Math.min(pixels[i+3],alpha);
+    }
+   }
+   ctx.putImageData(frame,0,0);
+   img.dataset.bgProcessed='1';img.removeAttribute('crossorigin');img.src=canvas.toDataURL('image/png');
+  }catch(err){img.dataset.bgProcessing='';console.warn('Could not make Meta part image transparent:',err);}
+ };
+ if(img.complete&&img.naturalWidth)process();else img.addEventListener('load',process,{once:true});
+}
 function metaPartMarkup(kind,value){
  const label=String(value||'').trim();if(!label)return '—';
  let item=null;
@@ -2026,7 +2050,7 @@ function metaPartMarkup(kind,value){
  else if(kind==='ratchet')item=RATCHET_CATALOG.find(x=>x.name.toLowerCase()===label.toLowerCase());
  else if(kind==='bit')item=BIT_CATALOG.find(x=>x.code.toLowerCase()===label.toLowerCase());
  const src=item?.image||'';
- return '<span class="meta-part-cell">'+(src?'<img class="meta-part-image" loading="lazy" decoding="async" src="'+E(src)+'" alt="'+E(label)+'" title="'+E(label)+'">':'')+'<span>'+E(label)+'</span></span>';
+ return '<span class="meta-part-cell">'+(src?'<img class="meta-part-image" crossorigin="anonymous" onload="removeMetaImageWhiteBackground(this)" loading="lazy" decoding="async" src="'+E(src)+'" alt="'+E(label)+'" title="'+E(label)+'">':'')+'<span>'+E(label)+'</span></span>';
 }
 function banner(message,kind='info'){const el=$('banner');if(!el)return;if(kind!=='error'){el.className='notice hide';el.textContent='';return;}el.className='notice error';el.textContent=message;el.scrollIntoView?.({block:'nearest'});}
 function showBfbxRuntimeError(message,source=''){
