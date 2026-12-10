@@ -2057,6 +2057,61 @@ body.has-site-background{background-color:#050505!important;background-image:lin
  .community-rules-trigger{font-size:7px!important}
 }
 
+
+/* Final mobile correction: keep the complete rules button inside the registration card */
+@media(max-width:600px){
+ #registration .registration-public-panel{
+  position:relative!important;
+  width:calc(100% - 16px)!important;
+  max-width:calc(100vw - 32px)!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+ }
+ #registration .registration-rules-entry{
+  position:absolute!important;
+  top:10px!important;
+  right:10px!important;
+  left:auto!important;
+  bottom:auto!important;
+  display:block!important;
+  width:68px!important;
+  height:60px!important;
+  margin:0!important;
+  z-index:10!important;
+ }
+ #registration .registration-public-kicker{
+  display:block!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-height:66px!important;
+  padding:0 82px 0 0!important;
+  overflow-wrap:anywhere!important;
+ }
+ #registration .registration-tournament-rules-trigger{
+  position:static!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  box-sizing:border-box!important;
+  width:68px!important;
+  min-width:68px!important;
+  max-width:68px!important;
+  height:60px!important;
+  min-height:60px!important;
+  margin:0!important;
+  padding:5px 4px!important;
+  font-size:8px!important;
+  line-height:1.2!important;
+  white-space:normal!important;
+ }
+}
+@media(max-width:360px){
+ #registration .registration-public-panel{width:calc(100% - 12px)!important;max-width:calc(100vw - 24px)!important}
+ #registration .registration-rules-entry{right:8px!important;width:62px!important;height:56px!important}
+ #registration .registration-tournament-rules-trigger{width:62px!important;min-width:62px!important;max-width:62px!important;height:56px!important;min-height:56px!important;font-size:7px!important}
+ #registration .registration-public-kicker{padding-right:74px!important}
+}
+
 </style>
 </head>
 <body>
