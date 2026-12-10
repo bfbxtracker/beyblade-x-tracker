@@ -3135,7 +3135,19 @@ async function loadRegistrationAdminList(){
  host.innerHTML='<p class="muted">Loading registration records…</p>';
  const {data:rows,error}=await sb.rpc('admin_list_tournament_registrations',{p_tournament_id:tournamentId});
  if(error){host.textContent='Could not load registrations: '+error.message;return;}
- host.innerHTML=(rows||[]).length?'<table class="registration-records-table"><thead><tr><th>Blader</th><th>bKash TrxID</th><th>Registered</th></tr></thead><tbody>'+(rows||[]).map(r=>'<tr><td><strong>'+E(r.blader_name)+'</strong><small class="registration-real-name">('+E(r.real_name||'—')+')</small></td><td><strong class="registration-trx-value">'+E(r.bkash_trx_id||'—')+'</strong></td><td>'+E(registrationDateTime(r.created_at))+'</td></tr>').join('')+'</tbody></table>':'<p class="muted">No registrations for this tournament yet.</p>';
+ host.innerHTML=(rows||[]).length?'<table class="registration-records-table"><thead><tr><th>Blader</th><th>bKash TrxID</th><th>Registered</th><th>Action</th></tr></thead><tbody>'+(rows||[]).map(r=>'<tr><td><strong>'+E(r.blader_name)+'</strong><small class="registration-real-name">('+E(r.real_name||'—')+')</small></td><td><strong class="registration-trx-value">'+E(r.bkash_trx_id||'—')+'</strong></td><td>'+E(registrationDateTime(r.created_at))+'</td><td><button type="button" class="small danger" data-delete-registration="'+E(r.id)+'" data-registration-name="'+E(r.blader_name)+'">Delete</button></td></tr>').join('')+'</tbody></table>':'<p class="muted">No registrations for this tournament yet.</p>';
+ host.onclick=async event=>{
+  const button=event.target.closest('[data-delete-registration]');
+  if(!button)return;
+  const registrationId=button.dataset.deleteRegistration;
+  const bladerName=button.dataset.registrationName||'this player';
+  if(!confirm('Delete '+bladerName+' from this tournament? They will be able to register again normally.'))return;
+  button.disabled=true;button.textContent='Deleting…';
+  const {error:deleteError}=await sb.rpc('admin_delete_tournament_registration',{p_registration_id:registrationId});
+  if(deleteError){button.disabled=false;button.textContent='Delete';banner('Could not delete registration: '+deleteError.message,'error');return;}
+  banner(bladerName+' has been removed from the tournament. They can register again.','success');
+  await loadRegistrationAdminList();
+ };
 }
 document.addEventListener('change',e=>{if(e.target?.id==='registrationRecordsTournament'){selectedRegistrationRecordsTournamentId=e.target.value;loadRegistrationAdminList();}});
 async function saveRegistrationSettings(openOverride=null){
