@@ -1926,6 +1926,20 @@ body.has-site-background{background-color:#050505!important;background-image:lin
  .registration-records-table th,.registration-records-table td{padding:7px 6px}
 }
 
+
+/* Final mobile override for registration deck pickers: the picker panel must span
+   the full field width, not auto-place into the narrow label column. */
+@media(max-width:600px){
+ .registration-deck-slot .blade-picker-field{display:flex!important;flex-direction:column!important;align-items:stretch!important;width:100%!important;min-width:0!important;gap:6px!important}
+ .registration-deck-slot .blade-picker-field>label{display:block!important;width:100%!important}
+ .registration-deck-slot .blade-picker-trigger{display:flex!important;width:100%!important;max-width:100%!important;min-width:0!important}
+ .registration-deck-slot .blade-picker{display:flex!important;position:relative!important;inset:auto!important;width:100%!important;max-width:100%!important;min-width:0!important;grid-column:auto!important;box-sizing:border-box!important;overflow:hidden!important}
+ .registration-deck-slot .blade-picker>input[type=search],.registration-deck-slot .blade-picker-count,.registration-deck-slot .blade-picker-options{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+ .registration-deck-slot .blade-picker-options{display:flex!important;flex-direction:column!important;gap:5px!important;max-height:260px!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important}
+ .registration-deck-slot .blade-picker-options .blade-option{display:grid!important;grid-template-columns:48px minmax(0,1fr)!important;align-items:center!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+ .registration-deck-slot .blade-picker-options .blade-option>img{display:block!important;width:48px!important;height:48px!important;max-width:48px!important;object-fit:contain!important;grid-row:auto!important}
+ .registration-deck-slot .blade-picker-options .blade-option>span{display:block!important;min-width:0!important;overflow-wrap:anywhere!important}
+}
 </style>
 </head>
 <body>
