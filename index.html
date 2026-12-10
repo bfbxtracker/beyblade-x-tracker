@@ -2982,7 +2982,7 @@ function renderRegistrationPage(){
    const msg=$('registrationDeckSaveMessage'),save=$('registrationSaveDeck');
    try{
     const parts=[1,2,3].map(n=>{const get=part=>$('registrationDeck'+n+part[0].toUpperCase()+part.slice(1))?.value||'';return {blade:get('blade'),ratchet:get('ratchet'),bit:get('bit')};});
-    if(parts.some(x=>!x.blade||!x.ratchet||!x.bit))throw new Error('Complete Blade, Ratchet and Bit for all three combos.');
+    if(parts.some(x=>!x.blade||!x.bit))throw new Error('Choose a Blade and Bit for all three combos. Ratchets are optional.');
     const hasDuplicates=part=>{const vals=parts.map(x=>String(x[part]||'').trim().toLowerCase()).filter(Boolean);return new Set(vals).size!==vals.length;};
     if(['blade','ratchet','bit'].some(hasDuplicates))throw new Error('A deck cannot contain duplicate Blades, Ratchets or Bits.');
     save.disabled=true;save.textContent='Saving…';
