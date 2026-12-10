@@ -3138,7 +3138,7 @@ const REGISTRATION_HEADER_STORAGE_PATH='registration-header/current';
 const REGISTRATION_SHARE_URL='https://bfbxtracker.github.io/beyblade-x-tracker/?share=1796943648256#registration';
 let mainLinkHeaderImageUrl='';
 const MAIN_LINK_HEADER_STORAGE_PATH='main-link-header/current';
-const MAIN_SHARE_LINKS={dashboard:'share/dashboard.html',tournaments:'share/tournaments.html',matches:'share/matches.html',standings:'share/standings.html',bladers:'share/bladers.html',meta:'share/meta.html'};
+const MAIN_SHARE_LINKS={dashboard:'share/dashboard.html?preview=2#overview',tournaments:'share/tournaments.html?preview=2#tournaments',matches:'share/matches.html?preview=2#matches',standings:'share/standings.html?preview=2#rankings',bladers:'share/bladers.html?preview=2#players',meta:'share/meta.html?preview=2#combos'};
 async function loadMainLinkHeaderImageSetting(){
  const {data:row,error}=await sb.from('bx_app_settings').select('setting_value').eq('setting_key','main_link_header_image').maybeSingle();
  if(error)throw new Error('Main site link header image setting: '+error.message);
