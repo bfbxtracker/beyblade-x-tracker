@@ -2963,7 +2963,7 @@ function renderRegistrationPage(){
  '<div class="registration-form-card"><h2>Register for this tournament</h2><p class="muted">'+(isVerified?'Select your linked Blader profile. Your real name will be included automatically.':'Enter your real name to register as a guest. No Blader profile or account will be created.')+'</p>'+
  (isVerified?(profile?'<div class="panel" style="padding:12px;margin:12px 0"><label for="registrationProfileSelect">Your linked Blader profile</label><select id="registrationProfileSelect" disabled><option value="'+E(profile.id)+'">'+E(profile.name)+'</option></select><small class="muted" style="display:block">'+E(profile.viewer_name||session.user.email||'Verified viewer')+'</small><input type="hidden" id="registrationBladerName" value="'+E(profile.name)+'"></div>':'<p class="notice error">Your approved account is not linked to a Blader profile yet. Contact the Main Admin to link your profile before registering.</p>'):
  '<label for="registrationRealName">Your real name *</label><input id="registrationRealName" maxlength="100" required placeholder="Enter your full real name">')+
- '<div class="registration-trx-field"><label for="registrationBkashTrxId">bKash TrxID *</label><input id="registrationBkashTrxId" type="text" inputmode="numeric" autocomplete="off" maxlength="11" minlength="10" pattern="[0-9]{10,11}" placeholder="Enter 10 or 11 digit bKash TrxID" required><small class="registration-trx-hint">Blader, please enter your bKash Payment TrxID to complete registration.</small></div>'+
+ '<div class="registration-trx-field"><label for="registrationBkashTrxId">bKash TrxID *</label><input id="registrationBkashTrxId" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="11" minlength="10" pattern="[A-Za-z0-9]{10,11}" placeholder="Enter 10 or 11 character bKash TrxID" required><small class="registration-trx-hint">Blader, please enter your bKash Payment TrxID to complete registration.</small></div>'+
  (isVerified&&profile?registrationDeckMarkup():'')+
  '<div class="actions" style="margin-top:16px"><button type="button" class="primary registration-submit-button" id="submitTournamentRegistration" disabled>Submit registration</button></div><p id="registrationSubmitMessage" class="muted" aria-live="polite"></p></div>'));
  if(isVerified&&profile&&!s.is_registered&&$('registrationAddDeck')){
@@ -2996,7 +2996,7 @@ function renderRegistrationPage(){
   });
  }
  const trxInput=$('registrationBkashTrxId'),submitButton=$('submitTournamentRegistration');
- const updateTrxValidity=()=>{if(!trxInput||!submitButton)return;trxInput.value=trxInput.value.replace(/[^0-9]/g,'').slice(0,11);const valid=/^[0-9]{10,11}$/.test(trxInput.value);submitButton.disabled=!valid||(isVerified&&!profile);};
+ const updateTrxValidity=()=>{if(!trxInput||!submitButton)return;trxInput.value=trxInput.value.replace(/[^a-zA-Z0-9]/g,'').slice(0,11);const valid=/^[a-zA-Z0-9]{10,11}$/.test(trxInput.value);submitButton.disabled=!valid||(isVerified&&!profile);};
  trxInput?.addEventListener('input',updateTrxValidity);
  updateTrxValidity();
  $('submitTournamentRegistration')?.addEventListener('click',submitTournamentRegistration);
@@ -3007,7 +3007,7 @@ async function submitTournamentRegistration(){
  const profile=isVerified?(data.players||[]).find(p=>p.auth_user_id===session.user.id):null;
  const realName=$('registrationRealName')?.value.trim()||'';
  const bkashTrxId=$('registrationBkashTrxId')?.value.trim()||'';
- if(!/^[0-9]{10,11}$/.test(bkashTrxId)){message.textContent='Enter a valid bKash TrxID containing exactly 10 or 11 digits.';return;}
+ if(!/^[a-zA-Z0-9]{10,11}$/.test(bkashTrxId)){message.textContent='Enter a valid bKash TrxID containing 10 or 11 letters and numbers.';return;}
  if(!isVerified&&!realName){message.textContent='Your real name is required.';return;}
  if(isVerified&&!profile){message.textContent='Your account has no linked Blader profile.';return;}
  let deck=[];
