@@ -1992,6 +1992,15 @@ body.has-site-background{background-color:#050505!important;background-image:lin
 }
 
 
+
+/* Ensure the two-button stack overrides the legacy single-button mobile pinning */
+@media(max-width:600px){
+ .top .community-rules-trigger{position:static!important;top:auto!important;right:auto!important;align-self:stretch!important;width:108px!important;min-width:108px!important;max-width:108px!important;margin:0!important;padding:6px 4px!important;font-size:8px!important;line-height:1.2!important}
+ .top .rules-trigger-stack{position:absolute!important;top:0!important;right:0!important}
+}
+@media(max-width:360px){
+ .top .community-rules-trigger{width:92px!important;min-width:92px!important;max-width:92px!important;font-size:7px!important}
+}
 /* Tournament rules action and matching shareable rules dialog */
 .rules-trigger-stack{display:flex;flex-direction:column;align-items:flex-end;gap:9px;flex:0 0 auto}
 .tournament-rules-trigger{align-self:center;min-width:174px;padding:11px 14px;border:1px solid #279bff!important;border-radius:6px;background:linear-gradient(135deg,#0876df,#064a9e)!important;color:#fff!important;font-size:12px;font-weight:950;line-height:1.45;letter-spacing:.35px;text-align:center;cursor:pointer;box-shadow:0 0 10px rgba(0,135,255,.6),0 0 22px rgba(0,135,255,.3),inset 0 0 10px rgba(255,255,255,.1);transition:transform .15s,box-shadow .15s}
