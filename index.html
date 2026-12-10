@@ -2119,18 +2119,18 @@ body.has-site-background{background-color:#050505!important;background-image:lin
 .main-share-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .main-share-links button{font-size:12px}
 </style>
-<meta name="description" content="Beyblade Fans BD X Tracker — tournaments, matches, standings, bladers and Beyblade X meta.">
+<meta name="description" content="BeyFans X BD tournament registration, event details and player sign-up.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="BEYFANS X BD — Beyblade X Tracker">
-<meta property="og:description" content="Explore BeyFans BD tournaments, match records, standings, blader profiles and Beyblade X meta.">
-<meta property="og:image" content="https://wlxilsrypqrscjanbsgh.supabase.co/storage/v1/object/public/tournament-banners/main-link-header/current">
-<meta property="og:image:alt" content="Beyblade Fans BD logo">
-<meta property="og:image:width" content="2048">
-<meta property="og:image:height" content="2048">
+<meta property="og:title" content="BEYFANS X BD · Tournament Registration">
+<meta property="og:description" content="View tournament details and register for the next BeyFans X BD event.">
+<meta property="og:image" content="https://wlxilsrypqrscjanbsgh.supabase.co/storage/v1/object/public/tournament-banners/registration-header/current">
+<meta property="og:image:alt" content="BeyFans X BD tournament header artwork">
+<meta property="og:image:width" content="1122">
+<meta property="og:image:height" content="1402">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="BEYFANS X BD — Beyblade X Tracker">
-<meta name="twitter:description" content="Explore BeyFans BD tournaments, match records, standings, blader profiles and Beyblade X meta.">
-<meta name="twitter:image" content="https://wlxilsrypqrscjanbsgh.supabase.co/storage/v1/object/public/tournament-banners/main-link-header/current">
+<meta name="twitter:title" content="BEYFANS X BD · Tournament Registration">
+<meta name="twitter:description" content="View tournament details and register for the next BeyFans X BD event.">
+<meta name="twitter:image" content="https://wlxilsrypqrscjanbsgh.supabase.co/storage/v1/object/public/tournament-banners/registration-header/current">
 </head>
 <body>
 <div id="emailWelcomeScreen" role="dialog" aria-modal="true" aria-labelledby="welcomeHeading"><div class="welcome-board"><h1 class="welcome-title" id="welcomeHeading">Welcome,<br>New Blader of BFB.</h1><p class="welcome-copy">You can now access the full site.<span class="welcome-letitrip">ENJOY AND LET IT RIP!!!</span></p><button type="button" id="welcomeContinue">ENTER THE SITE</button></div></div>
@@ -3138,7 +3138,7 @@ const REGISTRATION_HEADER_STORAGE_PATH='registration-header/current';
 const REGISTRATION_SHARE_URL='https://bfbxtracker.github.io/beyblade-x-tracker/?share=1796943648256#registration';
 let mainLinkHeaderImageUrl='';
 const MAIN_LINK_HEADER_STORAGE_PATH='main-link-header/current';
-const MAIN_SHARE_LINKS={dashboard:'?share=1796943648256#overview',tournaments:'?share=1796943648256#tournaments',matches:'?share=1796943648256#matches',standings:'?share=1796943648256#rankings',bladers:'?share=1796943648256#players',meta:'?share=1796943648256#combos'};
+const MAIN_SHARE_LINKS={dashboard:'share/dashboard.html',tournaments:'share/tournaments.html',matches:'share/matches.html',standings:'share/standings.html',bladers:'share/bladers.html',meta:'share/meta.html'};
 async function loadMainLinkHeaderImageSetting(){
  const {data:row,error}=await sb.from('bx_app_settings').select('setting_value').eq('setting_key','main_link_header_image').maybeSingle();
  if(error)throw new Error('Main site link header image setting: '+error.message);
