@@ -1991,12 +1991,39 @@ body.has-site-background{background-color:#050505!important;background-image:lin
  }
 }
 
+
+/* Tournament rules action and matching shareable rules dialog */
+.rules-trigger-stack{display:flex;flex-direction:column;align-items:flex-end;gap:9px;flex:0 0 auto}
+.tournament-rules-trigger{align-self:center;min-width:174px;padding:11px 14px;border:1px solid #279bff!important;border-radius:6px;background:linear-gradient(135deg,#0876df,#064a9e)!important;color:#fff!important;font-size:12px;font-weight:950;line-height:1.45;letter-spacing:.35px;text-align:center;cursor:pointer;box-shadow:0 0 10px rgba(0,135,255,.6),0 0 22px rgba(0,135,255,.3),inset 0 0 10px rgba(255,255,255,.1);transition:transform .15s,box-shadow .15s}
+.tournament-rules-trigger:hover{transform:translateY(-1px);box-shadow:0 0 15px rgba(0,145,255,.8),0 0 30px rgba(0,135,255,.4)}
+.community-rules-trigger{min-width:158px;padding:8px 10px;border:1px solid #28df83!important;border-radius:6px;background:linear-gradient(135deg,#087b45,#075b36)!important;color:#fff!important;font-size:10px;font-weight:900;line-height:1.35;letter-spacing:.2px;box-shadow:0 0 8px rgba(32,220,125,.45),0 0 17px rgba(32,220,125,.22),inset 0 0 8px rgba(255,255,255,.08)}
+.community-rules-trigger:hover{box-shadow:0 0 13px rgba(32,230,130,.7),0 0 24px rgba(32,220,125,.3)}
+.tournament-rules-dialog{border-color:#278fff;border-top-color:#168cff;box-shadow:0 0 26px rgba(0,130,255,.3),0 20px 70px rgba(0,0,0,.75)}
+.tournament-rules-dialog .community-rules-head{border-bottom-color:rgba(60,155,255,.35)}
+.tournament-rules-dialog .community-rules-head small{color:#69baff}
+.tournament-rules-dialog .community-rules-head button:not(.community-rules-copy-link){border-color:#278fff;background:#064a9e}
+.tournament-rules-list>li::marker{color:#58b5ff}
+.tournament-rules-note{margin-top:16px;padding:15px;border:1px solid rgba(55,155,255,.6);border-radius:8px;background:rgba(0,90,190,.15);color:#fff;font-size:15px;font-weight:950;letter-spacing:.5px;text-align:center;box-shadow:0 0 12px rgba(0,130,255,.14)}
+.tournament-rules-note span{display:block;margin-top:8px;color:#83c8ff;font-size:12px;text-align:right}
+@media(max-width:600px){
+ .top .brand{position:relative!important;padding-right:116px!important;min-height:100px!important;align-items:center!important}
+ .rules-trigger-stack{position:absolute!important;top:0!important;right:0!important;align-items:stretch!important;width:108px!important;gap:7px!important}
+ .tournament-rules-trigger{width:108px!important;min-width:108px!important;max-width:108px!important;margin:0!important;padding:7px 5px!important;font-size:9px!important;line-height:1.25!important}
+ .community-rules-trigger{position:static!important;align-self:stretch!important;width:108px!important;min-width:108px!important;max-width:108px!important;margin:0!important;padding:6px 4px!important;font-size:8px!important;line-height:1.2!important}
+}
+@media(max-width:360px){
+ .top .brand{padding-right:99px!important}
+ .rules-trigger-stack,.tournament-rules-trigger,.community-rules-trigger{width:92px!important;min-width:92px!important;max-width:92px!important}
+ .tournament-rules-trigger{font-size:8px!important}
+ .community-rules-trigger{font-size:7px!important}
+}
+
 </style>
 </head>
 <body>
 <div id="emailWelcomeScreen" role="dialog" aria-modal="true" aria-labelledby="welcomeHeading"><div class="welcome-board"><h1 class="welcome-title" id="welcomeHeading">Welcome,<br>New Blader of BFB.</h1><p class="welcome-copy">You can now access the full site.<span class="welcome-letitrip">ENJOY AND LET IT RIP!!!</span></p><button type="button" id="welcomeContinue">ENTER THE SITE</button></div></div>
 
-<header class="top"><div class="wrap"><div class="head"><div class="brand"><img class="brand-mark" src="./bfb-fans-bd-logo.webp" alt="Beyblade Fans BD logo"><div class="brand-copy"><div class="brand-shoot">3 2 1 Go SHOOT</div><h1>BEYFANS <span>X BD</span></h1></div><button type="button" class="community-rules-trigger" id="communityRulesOpen">💯 BEYFANS BD GROUP<br>COMMUNITY RULES</button></div><div class="header-tools">
+<header class="top"><div class="wrap"><div class="head"><div class="brand"><img class="brand-mark" src="./bfb-fans-bd-logo.webp" alt="Beyblade Fans BD logo"><div class="brand-copy"><div class="brand-shoot">3 2 1 Go SHOOT</div><h1>BEYFANS <span>X BD</span></h1></div><div class="rules-trigger-stack"><button type="button" class="tournament-rules-trigger" id="tournamentRulesOpen">🏆 BEYFANS X<br>TOURNAMENT RULES</button><button type="button" class="community-rules-trigger" id="communityRulesOpen">💯 BEYFANS BD GROUP<br>COMMUNITY RULES</button></div></div><div class="header-tools">
 <div class="admin-tools" id="adminTools">
 <button type="button" id="accountAccessButton" class="admin-dashboard-button">Sign in / Admin</button>
 <button type="button" id="adminDashboardButton" class="admin-dashboard-button hide">⚙ Admin Dashboard</button>
@@ -2024,6 +2051,24 @@ body.has-site-background{background-color:#050505!important;background-image:lin
    <li><strong>🌀 Keep Discussions Friendly</strong><p>Keep conversations friendly while discussing a topic. Avoid turning discussions into personal arguments or fights.</p></li>
   </ol>
   <div class="community-rules-note"><strong>NOTE:</strong> These rules apply to @everyone in this group. Please follow them and cooperate with the admins to maintain a friendly and respectful community.<span>~ BEYFANS BD 🌀</span></div>
+ </div>
+</div>
+<div class="community-rules-modal hide" id="tournamentRulesModal" role="dialog" aria-modal="true" aria-labelledby="tournamentRulesTitle">
+ <div class="community-rules-dialog tournament-rules-dialog">
+  <div class="community-rules-head"><div><small>BEYFANS X BD</small><h2 id="tournamentRulesTitle">🏆 BEYFANS X TOURNAMENT RULES</h2></div><div class="community-rules-head-actions"><button type="button" id="tournamentRulesCopyLink" class="community-rules-copy-link" aria-label="Copy tournament rules link" title="Copy tournament rules link">🔗</button><button type="button" id="tournamentRulesClose" aria-label="Close tournament rules">×</button></div></div>
+  <ol class="community-rules-list tournament-rules-list">
+   <li><strong>ALLOWED BEYBLADES &amp; ACCESSORIES</strong><ul><li>Only Fake/Replica X Beyblades and parts are allowed.</li><li>Real/Original Takara Tomy or Hasbro X Beyblades and parts are NOT ALLOWED.</li><li>Real/Original launchers and accessories are allowed.</li><li>Other Series Beyblades or accessories (MFB, Burst, OG) are NOT ALLOWED.</li></ul></li>
+   <li><strong>POINT SYSTEM</strong><ul><li>Burst Finish — 2 Points</li><li>Knockout / Over Finish — 2 Points</li><li>Extreme Finish — 3 Points</li><li>Spin Finish — 1 Point</li><li>Self KO — 1 Point</li></ul></li>
+   <li><strong>FOULS &amp; PENALTIES</strong><ul><li>Touching or moving the stadium during a battle.</li><li>Launching before the referee's call (Early Launch).</li><li>Launching after the opponent has launched (Late Launch).</li><li>The referee may ask for a restart or give a penalty for a foul.</li><li>If a player makes multiple fouls, the opponent will get 1 extra point.</li><li>Players cannot ask for a relaunch after a proper launch.</li></ul></li>
+   <li><strong>REFEREE &amp; FINAL DECISIONS</strong><ul><li>The referee's decision is FINAL.</li><li>All players must respect the referee and organizers.</li><li>Ask the referee if you have any questions, objections or complaints.</li><li>No arguments or complaints will be accepted after a battle starts.</li><li>Only the referee can announce the result or allow a restart.</li></ul></li>
+   <li><strong>ILLEGAL MODIFICATIONS</strong><p>The following are NOT ALLOWED:</p><ul><li>Tape, magnets or other extra materials.</li><li>Glue, clay or anything added to increase weight.</li><li>Extra paint, colour coating or stickers on Blade Contact Points.</li><li>Any changes that affect the shape, weight or performance of a Beyblade.</li></ul><p>Any player found with these modifications before or during the tournament will be disqualified.</p></li>
+   <li><strong>DECK COMBINATION</strong><ul><li>Each player must prepare a Deck of 3 different Beyblade combos.</li><li>All 3 combos must have different parts.</li><li>No Blade, Ratchet or Bit can be repeated in the same Deck.</li><li>Players must submit their Deck before the tournament starts.</li><li>After submission, no changes are allowed.</li></ul></li>
+   <li><strong>BACKUP BEYBLADE &amp; SPARE PARTS</strong><ul><li>Players are requested to bring extra Beyblade parts as replacements.</li><li>Extra parts can only be used if one of the player's Beyblades breaks or becomes unusable.</li><li>Replacement parts must follow the same rules.</li><li>Any replacement must be approved by the referee.</li></ul></li>
+   <li><strong>BATTLE RULES</strong><ul><li>Respect all players, referees and organizers.</li><li>No cheating or unfair play.</li><li>Do not touch the stadium or Beyblades during a battle.</li><li>Do not use bad language or argue with other players.</li><li>Players must follow the referee's instructions.</li><li>Repeated bad behaviour may lead to a warning or disqualification.</li></ul></li>
+   <li><strong>TOURNAMENT RULES</strong><ul><li>Players must arrive on time for their matches.</li><li>Only registered players can participate.</li><li>Players who miss their match may lose by forfeit or be disqualified.</li><li>All match results must be confirmed by the referee.</li><li>Organizers will make decisions if any problem comes up.</li><li>Any rule changes will be announced to all players.</li></ul></li>
+   <li><strong>FINAL RULES</strong><ul><li>Every player must know and follow these rules to keep the tournament fair and fun for everyone.</li><li>Not knowing the rules is not an excuse.</li><li>Players who break the rules may be warned or disqualified.</li><li>By joining the tournament, all players agree to follow these rules.</li></ul></li>
+  </ol>
+  <div class="tournament-rules-note"><strong>3...2...1 GO SHOOT!</strong><span>~ BEYBLADE FANS BD</span></div>
  </div>
 </div>
 <main class="wrap">
@@ -4325,14 +4370,21 @@ else if(allowedRoutes.includes(restoreView)){selectedTournamentId=restoreView===
 else setView('overview');
 }
 
+const tournamentRulesModal=document.getElementById('tournamentRulesModal');
+const openTournamentRules=()=>{tournamentRulesModal?.classList.remove('hide');document.body.style.overflow='hidden';document.getElementById('tournamentRulesClose')?.focus();};
+const closeTournamentRules=()=>{tournamentRulesModal?.classList.add('hide');document.body.style.overflow='';document.getElementById('tournamentRulesOpen')?.focus();};
+document.getElementById('tournamentRulesOpen')?.addEventListener('click',openTournamentRules);
+document.getElementById('tournamentRulesClose')?.addEventListener('click',closeTournamentRules);
+document.getElementById('tournamentRulesCopyLink')?.addEventListener('click',async()=>{const shareUrl=location.origin+location.pathname+'?tournament-rules=1';const button=document.getElementById('tournamentRulesCopyLink');try{await navigator.clipboard.writeText(shareUrl);button.textContent='✓';}catch(err){const field=document.createElement('textarea');field.value=shareUrl;field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();try{document.execCommand('copy');button.textContent='✓ Link copied';}catch(copyErr){button.textContent='!';}field.remove();}setTimeout(()=>{button.textContent='🔗';},2200);});
+tournamentRulesModal?.addEventListener('click',e=>{if(e.target===tournamentRulesModal)closeTournamentRules();});
 const communityRulesModal=document.getElementById('communityRulesModal');
 document.getElementById('communityRulesOpen')?.addEventListener('click',()=>{communityRulesModal?.classList.remove('hide');document.body.style.overflow='hidden';document.getElementById('communityRulesClose')?.focus();});
 const closeCommunityRules=()=>{communityRulesModal?.classList.add('hide');document.body.style.overflow='';document.getElementById('communityRulesOpen')?.focus();};
 document.getElementById('communityRulesClose')?.addEventListener('click',closeCommunityRules);
 document.getElementById('communityRulesCopyLink')?.addEventListener('click',async()=>{const shareUrl=location.origin+location.pathname+'?community-rules=1';const button=document.getElementById('communityRulesCopyLink');try{await navigator.clipboard.writeText(shareUrl);button.textContent='✓';}catch(err){const field=document.createElement('textarea');field.value=shareUrl;field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();try{document.execCommand('copy');button.textContent='✓ Link copied';}catch(copyErr){button.textContent='!';}field.remove();}setTimeout(()=>{button.textContent='🔗';},2200);});
 communityRulesModal?.addEventListener('click',e=>{if(e.target===communityRulesModal)closeCommunityRules();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&communityRulesModal&&!communityRulesModal.classList.contains('hide'))closeCommunityRules();});
-if(new URLSearchParams(location.search).get('community-rules')==='1'){communityRulesModal?.classList.remove('hide');document.body.style.overflow='hidden';}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(tournamentRulesModal&&!tournamentRulesModal.classList.contains('hide'))closeTournamentRules();else if(communityRulesModal&&!communityRulesModal.classList.contains('hide'))closeCommunityRules();}});
+const rulesQuery=new URLSearchParams(location.search);if(rulesQuery.get('community-rules')==='1'){communityRulesModal?.classList.remove('hide');document.body.style.overflow='hidden';}if(rulesQuery.get('tournament-rules')==='1'){tournamentRulesModal?.classList.remove('hide');document.body.style.overflow='hidden';}
 setInterval(()=>{if(document.visibilityState==='visible')void loadAll().then(applyViewAs);},900000);
 window.__bfbxAppReady=true;document.getElementById('bfbxBootDiagnostic')?.remove();
 </script>
