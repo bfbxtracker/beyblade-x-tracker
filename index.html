@@ -3309,11 +3309,16 @@ function returnFromProfile(){
 }
 function saveNavigationState(){
  const state={...captureNavigationTarget(),profileReturnState:profileReturnState||null};
- try{const serialized=JSON.stringify(state);localStorage.setItem('bfbx_navigation_state',serialized);sessionStorage.setItem('bfbx_navigation_state',serialized);}catch(e){try{sessionStorage.setItem('bfbx_navigation_state',JSON.stringify(state));}catch(inner){console.warn('Could not save page state',inner);}}
+ const serialized=JSON.stringify(state);
+ // Keep per-tab state independently: mobile browsers can restrict localStorage while
+ // sessionStorage remains available for the active tab.
+ try{sessionStorage.setItem('bfbx_navigation_state',serialized);}catch(e){console.warn('Could not save tab page state',e);}
+ try{localStorage.setItem('bfbx_navigation_state',serialized);}catch(e){console.warn('Could not save persistent page state',e);}
 }
 function readNavigationState(){
- try{return JSON.parse(localStorage.getItem('bfbx_navigation_state')||sessionStorage.getItem('bfbx_navigation_state')||'{}');}
- catch(e){try{return JSON.parse(sessionStorage.getItem('bfbx_navigation_state')||'{}');}catch(inner){return {};}}
+ // Prefer the active tab's latest state; localStorage is only a cross-session fallback.
+ try{const tabState=sessionStorage.getItem('bfbx_navigation_state');if(tabState)return JSON.parse(tabState);}catch(e){console.warn('Could not read tab page state',e);}
+ try{return JSON.parse(localStorage.getItem('bfbx_navigation_state')||'{}');}catch(e){return {};}
 }
 function restoreRequestedProtectedRoute(){
  const route=decodeURIComponent((location.hash||'').replace(/^#/,'')).split('/')[0];
