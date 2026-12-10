@@ -1816,6 +1816,84 @@ body.has-site-background{background-color:#050505!important;background-image:lin
 .registration-trx-hint{display:block;margin-top:5px;font-size:11px;color:var(--muted)}
 @media(max-width:600px){.registration-deck-optin{font-size:12px;gap:8px!important}#registrationAddDeck{width:16px!important;height:16px!important;flex-basis:16px!important}}
 
+
+/* Registration deck builder: stack each combo and its three pickers vertically */
+.registration-deck-grid{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr)!important;
+ gap:8px!important;
+}
+.registration-deck-slot{
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:stretch!important;
+ gap:6px!important;
+ padding:8px 10px!important;
+ min-width:0!important;
+}
+.registration-deck-slot>strong{
+ display:block!important;
+ margin:0 0 1px!important;
+ font-size:12px!important;
+ line-height:1.2!important;
+}
+.registration-deck-slot .blade-picker-field{
+ display:grid!important;
+ grid-template-columns:64px minmax(0,1fr)!important;
+ align-items:center!important;
+ gap:7px!important;
+ width:100%!important;
+ min-width:0!important;
+ margin:0!important;
+}
+.registration-deck-slot .blade-picker-field>label{
+ margin:0!important;
+ font-size:11px!important;
+ line-height:1.2!important;
+}
+.registration-deck-slot .blade-picker-trigger{
+ width:100%!important;
+ min-width:0!important;
+ min-height:36px!important;
+ height:36px!important;
+ padding:5px 9px!important;
+ font-size:12px!important;
+ box-sizing:border-box!important;
+}
+.registration-deck-slot .blade-picker-trigger .selected-blade{
+ display:flex!important;
+ align-items:center!important;
+ gap:6px!important;
+ min-width:0!important;
+ overflow:hidden!important;
+ white-space:nowrap!important;
+ text-overflow:ellipsis!important;
+}
+.registration-deck-slot .blade-picker-trigger .selected-blade img{
+ width:24px!important;
+ height:24px!important;
+ max-width:24px!important;
+ object-fit:contain!important;
+ flex:0 0 24px!important;
+}
+.registration-deck-slot .blade-picker{z-index:30!important}
+@media(max-width:600px){
+ .registration-deck-grid{grid-template-columns:minmax(0,1fr)!important;gap:7px!important}
+ .registration-deck-slot{
+  display:flex!important;
+  flex-direction:column!important;
+  grid-template-columns:none!important;
+  gap:6px!important;
+  padding:8px!important;
+ }
+ .registration-deck-slot img{height:auto!important;grid-row:auto!important}
+ .registration-deck-slot .blade-picker-field{
+  grid-template-columns:62px minmax(0,1fr)!important;
+  gap:6px!important;
+ }
+ .registration-deck-slot .blade-picker-trigger{min-height:34px!important;height:34px!important;font-size:11px!important}
+}
+
 </style>
 </head>
 <body>
