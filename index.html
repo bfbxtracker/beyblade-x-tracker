@@ -1993,6 +1993,11 @@ body.has-site-background{background-color:#050505!important;background-image:lin
 
 
 
+
+/* Tournament rules shortcut inside the public registration page */
+.registration-rules-entry{display:flex;justify-content:flex-end;margin:0 0 14px}
+.registration-tournament-rules-trigger{min-width:190px;padding:9px 13px;font-size:11px}
+@media(max-width:600px){.registration-rules-entry{justify-content:stretch;margin-bottom:12px}.registration-tournament-rules-trigger{width:100%;min-width:0;max-width:none;padding:10px 12px;font-size:11px}}
 /* Ensure the two-button stack overrides the legacy single-button mobile pinning */
 @media(max-width:600px){
  .top .community-rules-trigger{position:static!important;top:auto!important;right:auto!important;align-self:stretch!important;width:108px!important;min-width:108px!important;max-width:108px!important;margin:0!important;padding:6px 4px!important;font-size:8px!important;line-height:1.2!important}
@@ -2148,7 +2153,7 @@ body.has-site-background{background-color:#050505!important;background-image:lin
  </div>
  <select id="tournamentFilter" class="hide" aria-hidden="true"></select><div id="tournamentTable" class="hide"></div>
 </section>
-<section id="registration" class="view hide"><div class="panel registration-public-panel"><div class="registration-public-kicker">BEYFANS X BD · TOURNAMENT REGISTRATION</div><div id="registrationPublicContent"><div class="empty">Loading registration details…</div></div></div></section>
+<section id="registration" class="view hide"><div class="panel registration-public-panel"><div class="registration-public-kicker">BEYFANS X BD · TOURNAMENT REGISTRATION</div><div class="registration-rules-entry"><button type="button" class="tournament-rules-trigger registration-tournament-rules-trigger" id="registrationTournamentRulesOpen">🏆 VIEW TOURNAMENT RULES</button></div><div id="registrationPublicContent"><div class="empty">Loading registration details…</div></div></div></section>
 <section id="admin" class="view hide"><div id="loginPanel" class="panel loginbox"><h2>Member / Admin Login</h2><p>Anyone can browse the Dashboard and all Tournament sections. Sign in with an approved email to access the other member features.</p><form id="loginForm"><label>Email</label><input id="loginEmail" type="email" required autocomplete="username"><label for="loginPassword">Password</label><div class="bx-password-field"><input id="loginPassword" type="password" required autocomplete="current-password"><button type="button" class="bx-password-toggle" id="toggleLoginPassword" aria-label="Show password" aria-pressed="false" title="Show password"><svg class="bx-eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="bx-eye-closed" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a15.5 15.5 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.2 0 2.3-.3 3.3-.7"/></svg></button></div><div class="actions"><button type="submit" class="primary">Sign in</button><button type="button" id="forgotPasswordButton">Forgot password?</button></div></form>
 <p id="loginError" class="muted"></p><div id="passwordRecoveryPanel" class="hide"><h3>Choose a new password</h3><p class="muted">Enter a new password for this account.</p><form id="passwordRecoveryForm"><label>New password</label><input id="recoveryNewPassword" type="password" required minlength="8" autocomplete="new-password"><label>Confirm new password</label><input id="recoveryConfirmPassword" type="password" required minlength="8" autocomplete="new-password"><div class="actions"><button type="submit" class="primary">Update password</button></div></form><p id="passwordRecoveryMessage" class="muted"></p></div>
 
@@ -4383,6 +4388,7 @@ const tournamentRulesModal=document.getElementById('tournamentRulesModal');
 const openTournamentRules=()=>{tournamentRulesModal?.classList.remove('hide');document.body.style.overflow='hidden';document.getElementById('tournamentRulesClose')?.focus();};
 const closeTournamentRules=()=>{tournamentRulesModal?.classList.add('hide');document.body.style.overflow='';document.getElementById('tournamentRulesOpen')?.focus();};
 document.getElementById('tournamentRulesOpen')?.addEventListener('click',openTournamentRules);
+document.getElementById('registrationTournamentRulesOpen')?.addEventListener('click',openTournamentRules);
 document.getElementById('tournamentRulesClose')?.addEventListener('click',closeTournamentRules);
 document.getElementById('tournamentRulesCopyLink')?.addEventListener('click',async()=>{const shareUrl=location.origin+location.pathname+'?tournament-rules=1';const button=document.getElementById('tournamentRulesCopyLink');try{await navigator.clipboard.writeText(shareUrl);button.textContent='✓';}catch(err){const field=document.createElement('textarea');field.value=shareUrl;field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();try{document.execCommand('copy');button.textContent='✓ Link copied';}catch(copyErr){button.textContent='!';}field.remove();}setTimeout(()=>{button.textContent='🔗';},2200);});
 tournamentRulesModal?.addEventListener('click',e=>{if(e.target===tournamentRulesModal)closeTournamentRules();});
