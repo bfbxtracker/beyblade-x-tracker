@@ -2677,10 +2677,10 @@ function renderTournamentTab(){
  }else{
   const stats=winStats(matches);
   if(selectedTournamentTab==='groups'){
-   out='<h3>Groups</h3><p class="muted">Players registered in each group.</p>';
+   out='<h3>Groups</h3><p class="muted">Group structure and player counts. View registered Bladers and their payment details in the Admin Dashboard registration records.</p>';
    if(!groups.length)out+='<div class="empty">No groups have been created for this tournament yet.</div>';
-   groups.forEach(g=>{const players=entries.filter(e=>e.group_id===g.id);out+='<div class="tournament-group-card"><h3>'+E(g.name)+' <small class="muted">'+players.length+' bladers</small></h3>'+(players.length?players.map((e,i)=>'<div class="tournament-blader-chip"><span class="bx-group-serial">'+(i+1)+'</span>'+playerButton(e.player_id,pName(e.player_id))+renderKnockoutDeck(e.deck,true)+'</div>').join(''):'<p class="muted">No players assigned yet.</p>')+((isSuperAdmin||isSinanContentAdmin)?'<button type="button" class="small danger" data-tournament-tab-delete-group="'+E(g.id)+'">Delete group</button>':'')+'</div>';});
-   const unassigned=entries.filter(e=>!e.group_id);if(unassigned.length)out+='<div class="tournament-group-card"><h3>Unassigned</h3>'+unassigned.map(e=>'<span class="tournament-blader-chip">'+playerButton(e.player_id,pName(e.player_id))+'</span>').join('')+'</div>';
+   groups.forEach(g=>{const players=entries.filter(e=>e.group_id===g.id);out+='<div class="tournament-group-card"><h3>'+E(g.name)+' <small class="muted">'+players.length+' bladers</small></h3>'+((isSuperAdmin||isSinanContentAdmin)?'<button type="button" class="small danger" data-tournament-tab-delete-group="'+E(g.id)+'">Delete group</button>':'')+'</div>';});
+   const unassigned=entries.filter(e=>!e.group_id);if(unassigned.length)out+='<div class="tournament-group-card"><h3>Unassigned <small class="muted">'+unassigned.length+' bladers</small></h3></div>';
    out+=tournamentAdminGroupControls(id,groups,entries);
   }else if(selectedTournamentTab==='matches'){
    out='<h3>Matches</h3><p class="muted">Offline match records entered by tournament admins. Each round can contain editable fixtures with players selected from this tournament’s groups.</p>';
@@ -3030,11 +3030,19 @@ async function loadRegistrationAdminList(){
  const host=$('registrationAdminList'),select=$('registrationRecordsTournament');
  if(!host)return;
  if(!isAdmin){host.textContent='Registration records are available to admins and content admins only.';return;}
- const tournaments=[...(data.tournaments||[])].sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
+ const today=new Date();today.setHours(0,0,0,0);
+ const tournamentDate=t=>{const raw=String(t.tournament_date||t.event_date||'').slice(0,10);if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(raw))return null;const d=new Date(raw+'T00:00:00');return Number.isNaN(d.getTime())?null:d;};
+ const tournaments=[...(data.tournaments||[])].sort((a,b)=>{
+  const da=tournamentDate(a),db=tournamentDate(b),aFuture=!!da&&da>=today,bFuture=!!db&&db>=today;
+  if(aFuture!==bFuture)return aFuture?-1:1;
+  if(da&&db)return aFuture?da-db:db-da;
+  if(da)return -1;if(db)return 1;
+  return String(b.created_at||'').localeCompare(String(a.created_at||''))||String(a.name||'').localeCompare(String(b.name||''));
+ });
  if(select){
-  const previous=selectedRegistrationRecordsTournamentId||select.value||activeRegistrationSettings?.tournament_id||'';
+  const previous=selectedRegistrationRecordsTournamentId||select.value||'';
   select.innerHTML='<option value="">Choose a tournament</option>'+tournaments.map(t=>'<option value="'+E(t.id)+'">'+E(t.name)+'</option>').join('');
-  selectedRegistrationRecordsTournamentId=tournaments.some(t=>t.id===previous)?previous:(activeRegistrationSettings?.tournament_id&&tournaments.some(t=>t.id===activeRegistrationSettings.tournament_id)?activeRegistrationSettings.tournament_id:(tournaments[0]?.id||''));
+  selectedRegistrationRecordsTournamentId=tournaments.some(t=>t.id===previous)?previous:(tournaments[0]?.id||'');
   select.value=selectedRegistrationRecordsTournamentId;
  }
  const tournamentId=select?.value||selectedRegistrationRecordsTournamentId;
