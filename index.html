@@ -1794,6 +1794,18 @@ body.has-site-background{background-color:#050505!important;background-image:lin
  #combosTable .meta-part-cell{gap:5px;font-size:11px}
  #combosTable .meta-part-image{width:28px;height:28px;flex-basis:28px}
 }
+
+/* Public registration format: compact preview with expandable full details */
+.registration-format-content{min-width:0;max-width:100%}
+.registration-format-preview{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}
+.registration-format-more{margin-top:5px}
+.registration-format-more>summary{display:inline-block;color:var(--blue);font-size:12px;font-weight:850;cursor:pointer;list-style:none}
+.registration-format-more>summary::-webkit-details-marker{display:none}
+.registration-format-more>summary::before{content:'＋ ';font-weight:900}
+.registration-format-more[open]>summary::before{content:'− '}
+.registration-format-full{margin-top:8px;padding:10px 11px;border:1px solid var(--border);border-radius:8px;background:rgba(5,12,17,.72);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+@media(max-width:600px){.registration-info-row:has(.registration-format-content){grid-template-columns:70px minmax(0,1fr);gap:8px}.registration-format-preview{ -webkit-line-clamp:3;line-clamp:3}}
+
 </style>
 </head>
 <body>
@@ -2810,7 +2822,7 @@ function renderRegistrationPage(){
  const rows=[['Date',[s.event_date?registrationFormatDate(s.event_date):'',time].filter(Boolean).join(', ')],['Location',s.venue],['Format',s.format_details],['Entry Fee',s.fee_details],['Contact',s.contact_details],['Reg Closes',s.closes_at?registrationDateTime(s.closes_at):''],['Note',s.extra_details]].filter(x=>x[1]);
  const isVerified=!!(session&&(isAdmin||isViewer));
  const profile=isVerified?(data.players||[]).find(p=>p.auth_user_id===session.user.id):null;
- host.innerHTML='<div class="registration-status">'+(open?'🟢 Registration open':'🔴 Registration closed')+'</div><h1 class="registration-public-title">'+E(s.tournament_name||'Tournament registration')+'</h1><div class="registration-info-grid">'+rows.map(x=>x[0]==='Location'?'<div class="registration-info-row"><span>Location</span><div class="registration-location-content"><strong>'+E(x[1])+'</strong>'+(s.google_maps_url&&/^https?:\/\//i.test(s.google_maps_url)?'<div class="registration-map-preview"><iframe title="Google Maps location preview" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q='+encodeURIComponent(x[1])+'&output=embed"></iframe></div><a class="registration-map-link" href="'+E(s.google_maps_url)+'" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>':'')+'</div></div>':'<div class="registration-info-row"><span>'+E(x[0])+'</span><strong>'+E(x[1])+'</strong></div>').join('')+'</div>'+
+ host.innerHTML='<div class="registration-status">'+(open?'🟢 Registration open':'🔴 Registration closed')+'</div><h1 class="registration-public-title">'+E(s.tournament_name||'Tournament registration')+'</h1><div class="registration-info-grid">'+rows.map(x=>x[0]==='Format'?'<div class="registration-info-row"><span>Format</span><div class="registration-format-content"><div class="registration-format-preview">'+E(x[1])+'</div><details class="registration-format-more"><summary>More</summary><div class="registration-format-full">'+E(x[1])+'</div></details></div></div>':x[0]==='Location'?'<div class="registration-info-row"><span>Location</span><div class="registration-location-content"><strong>'+E(x[1])+'</strong>'+(s.google_maps_url&&/^https?:\/\//i.test(s.google_maps_url)?'<div class="registration-map-preview"><iframe title="Google Maps location preview" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q='+encodeURIComponent(x[1])+'&output=embed"></iframe></div><a class="registration-map-link" href="'+E(s.google_maps_url)+'" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>':'')+'</div></div>':'<div class="registration-info-row"><span>'+E(x[0])+'</span><strong>'+E(x[1])+'</strong></div>').join('')+'</div>'+
   (s.is_registered?'<div class="registration-form-card"><h3>You are already registered</h3><p class="muted">Your registration for this tournament has been received. You cannot register again unless an administrator removes your registration.</p></div>':(!open?'<div class="registration-form-card"><h3>Registration is not open</h3><p class="muted">The organiser has not opened registration yet, or the registration deadline has passed.</p></div>':
  '<div class="registration-form-card"><h2>Register for this tournament</h2><p class="muted">'+(isVerified?'Select your linked Blader profile. Your real name will be included automatically.':'Enter your real name to register as a guest. No Blader profile or account will be created.')+'</p>'+
  (isVerified?(profile?'<div class="panel" style="padding:12px;margin:12px 0"><label for="registrationProfileSelect">Your linked Blader profile</label><select id="registrationProfileSelect" disabled><option value="'+E(profile.id)+'">'+E(profile.name)+'</option></select><small class="muted" style="display:block">'+E(profile.viewer_name||session.user.email||'Verified viewer')+'</small><input type="hidden" id="registrationBladerName" value="'+E(profile.name)+'"></div>':'<p class="notice error">Your approved account is not linked to a Blader profile yet. Contact the Main Admin to link your profile before registering.</p>'):
