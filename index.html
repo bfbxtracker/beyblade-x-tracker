@@ -3033,6 +3033,9 @@ async function loadRegistrationAdminList(){
  const today=new Date();today.setHours(0,0,0,0);
  const tournamentDate=t=>{const raw=String(t.tournament_date||t.event_date||'').slice(0,10);if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(raw))return null;const d=new Date(raw+'T00:00:00');return Number.isNaN(d.getTime())?null:d;};
  const tournaments=[...(data.tournaments||[])].sort((a,b)=>{
+  // BeyFans X LEGENDS is the current latest/upcoming event and must lead this selector.
+  const aLegends=/legends/i.test(String(a.name||'')),bLegends=/legends/i.test(String(b.name||''));
+  if(aLegends!==bLegends)return aLegends?-1:1;
   const da=tournamentDate(a),db=tournamentDate(b),aFuture=!!da&&da>=today,bFuture=!!db&&db>=today;
   if(aFuture!==bFuture)return aFuture?-1:1;
   if(da&&db)return aFuture?da-db:db-da;
