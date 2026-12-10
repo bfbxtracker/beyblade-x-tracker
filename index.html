@@ -1995,7 +1995,19 @@ body.has-site-background{background-color:#050505!important;background-image:lin
 
 
 
-/* Place the compact rules shortcut in the upper-right header corner on phones */
+
+/* Pin the registration rules shortcut to the card's own top-right corner */
+@media(max-width:600px){
+ .registration-public-panel{position:relative!important}
+ .registration-rules-entry{position:absolute!important;top:10px!important;right:10px!important;left:auto!important;bottom:auto!important;display:block!important;width:76px!important;height:70px!important;margin:0!important;z-index:5!important}
+ .registration-public-kicker{padding-right:90px!important;min-height:72px!important;max-width:100%!important}
+ .registration-tournament-rules-trigger{position:absolute!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:none!important;height:100%!important;min-height:0!important;margin:0!important;padding:5px 4px!important;font-size:8px!important;line-height:1.2!important;white-space:normal!important}
+}
+@media(max-width:360px){
+ .registration-rules-entry{top:8px!important;right:8px!important;width:70px!important;height:66px!important}
+ .registration-public-kicker{padding-right:82px!important}
+}
+
 @media(max-width:600px){
  .registration-public-panel{position:relative!important}
  .registration-public-kicker{padding-right:88px!important;min-height:72px!important;max-width:100%!important}
