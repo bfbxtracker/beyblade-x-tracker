@@ -2399,7 +2399,7 @@ async function openPlayerProfile(id){
  const profileRealName=String(p.viewer_name||'').trim();
  const isOwnProfile=!!session?.user?.id&&p.auth_user_id===session.user.id;
  let publicRegistrationDecks=[];
- if(!isOwnProfile&&session?.user?.id){
+ if(!isOwnProfile){
   const {data:releasedDecks,error:releasedDeckError}=await sb.rpc('get_public_tournament_registration_decks',{p_player_id:id});
   if(!releasedDeckError&&Array.isArray(releasedDecks))publicRegistrationDecks=releasedDecks;
  }
