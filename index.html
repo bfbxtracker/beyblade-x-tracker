@@ -2778,7 +2778,7 @@ async function loadMyRegistrationDecks(){
  myRegistrationDecks=Array.isArray(data)?data:[];
  if($('myProfileDecks'))renderMyProfileDeckTable(myOwnedPlayer());
 }
-function syncRegistrationNav(){const visible=!!isAdmin&&viewAs!=='public'&&!!activeRegistrationSettings?.is_open;document.querySelectorAll('.registration-nav').forEach(b=>b.classList.toggle('hide',!visible));if(!visible&&currentView==='registration')setView('overview');}
+function syncRegistrationNav(){const visible=!!activeRegistrationSettings?.is_open;document.querySelectorAll('.registration-nav').forEach(b=>b.classList.toggle('hide',!visible));if(!visible&&currentView==='registration')setView('overview');}
 function registrationFormatDate(value){if(!value)return '';const raw=String(value).slice(0,10);const parts=raw.split('-');return parts.length===3&&parts[0].length===4?parts[2]+'-'+parts[1]+'-'+parts[0]:raw;}
 function registrationFormatTime(value){if(!value)return '';const parts=String(value).trim().split(':');if(parts.length<2)return String(value);const h=Number(parts[0]),m=parts[1].slice(0,2);if(!Number.isFinite(h)||h<0||h>23)return String(value);return ((h%12)||12)+':'+m+' '+(h>=12?'PM':'AM');}
 function registrationDateTime(value){if(!value)return '';const d=new Date(value);if(Number.isNaN(d.getTime()))return String(value);const date=registrationFormatDate(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'));const time=registrationFormatTime(String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'));return date+', '+time;}
