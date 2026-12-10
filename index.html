@@ -3308,17 +3308,23 @@ function returnFromProfile(){
  restoreNavigationTarget(target);
 }
 function saveNavigationState(){
- const state={...captureNavigationTarget(),profileReturnState:profileReturnState||null};
+ const state={...captureNavigationTarget(),profileReturnState:profileReturnState||null,savedAt:Date.now()};
  const serialized=JSON.stringify(state);
- // Keep per-tab state independently: mobile browsers can restrict localStorage while
- // sessionStorage remains available for the active tab.
- try{sessionStorage.setItem('bfbx_navigation_state',serialized);}catch(e){console.warn('Could not save tab page state',e);}
- try{localStorage.setItem('bfbx_navigation_state',serialized);}catch(e){console.warn('Could not save persistent page state',e);}
+ // Store the route separately as a minimal recovery record for mobile browsers.
+ try{sessionStorage.setItem('bfbx_last_view',state.view);sessionStorage.setItem('bfbx_navigation_state',serialized);}catch(e){console.warn('Could not save tab page state',e);}
+ try{localStorage.setItem('bfbx_last_view',state.view);localStorage.setItem('bfbx_navigation_state',serialized);}catch(e){console.warn('Could not save persistent page state',e);}
 }
 function readNavigationState(){
- // Prefer the active tab's latest state; localStorage is only a cross-session fallback.
- try{const tabState=sessionStorage.getItem('bfbx_navigation_state');if(tabState)return JSON.parse(tabState);}catch(e){console.warn('Could not read tab page state',e);}
- try{return JSON.parse(localStorage.getItem('bfbx_navigation_state')||'{}');}catch(e){return {};}
+ // Prefer the newest complete state, then recover the route from its independent key.
+ let tabState=null,persistentState=null;
+ try{const raw=sessionStorage.getItem('bfbx_navigation_state');if(raw)tabState=JSON.parse(raw);}catch(e){}
+ try{const raw=localStorage.getItem('bfbx_navigation_state');if(raw)persistentState=JSON.parse(raw);}catch(e){}
+ const state=tabState&&persistentState?(Number(tabState.savedAt||0)>=Number(persistentState.savedAt||0)?tabState:persistentState):(tabState||persistentState||{});
+ if(state.view)return state;
+ let route='';
+ try{route=sessionStorage.getItem('bfbx_last_view')||'';}catch(e){}
+ if(!route){try{route=localStorage.getItem('bfbx_last_view')||'';}catch(e){}}
+ return route?{view:route}:state;
 }
 function restoreRequestedProtectedRoute(){
  const route=decodeURIComponent((location.hash||'').replace(/^#/,'')).split('/')[0];
@@ -4214,7 +4220,7 @@ const allowedRoutes=['overview','players','playerProfile','rankings','combos','m
 const hashRoute=decodeURIComponent((location.hash||'').replace(/^#/,'')).split('/')[0];
 // The URL hash is the canonical current page. Honour every valid route, including #overview;
  // only fall back to saved browser state when the URL has no valid route.
-const restoreView=allowedRoutes.includes(hashRoute)?hashRoute:(allowedRoutes.includes(savedNav.view)?savedNav.view:'overview');
+const restoreView=allowedRoutes.includes(savedNav.view)?savedNav.view:(allowedRoutes.includes(hashRoute)?hashRoute:'overview');
 if(!isAdmin&&restoreView==='admin'){setView('overview');}
 else if(['players','combos','myProfile','matches'].includes(restoreView)&&!isAdmin&&!isViewer){setView('admin');}
 else if(restoreView==='tournaments'&&savedNav.tournamentId&&data.tournaments.some(t=>t.id===savedNav.tournamentId)){openTournamentWorkspace(savedNav.tournamentId);selectedTournamentTab=['groups','matches','table','bracket','bladers'].includes(savedNav.tournamentTab)?savedNav.tournamentTab:'groups';selectedTableGroup=savedNav.tableGroup||'all';renderTournamentTab();if(savedNav.bracketMode==='list'){document.querySelectorAll('[data-bracket-view]').forEach(b=>b.classList.toggle('active',b.dataset.bracketView==='list'));document.querySelectorAll('[data-bracket-panel]').forEach(p=>p.classList.toggle('hide',p.dataset.bracketPanel!=='list'));}setView('tournaments');}
