@@ -1918,6 +1918,9 @@ body.has-site-background{background-color:#050505!important;background-image:lin
 .registration-records-table th{position:sticky;top:0;z-index:1;background:#10191f;text-align:left}
 .registration-records-table tr+tr td{border-top:1px solid var(--border)}
 .registration-real-name{display:block;margin-top:2px;color:var(--muted);font-size:10px;font-weight:500}
+.registration-blader-profile{display:inline;padding:0;border:0;background:transparent;color:#43BEC6;font:inherit;font-weight:800;text-align:left;cursor:pointer;text-decoration:none}
+.registration-blader-profile:hover{text-decoration:underline}
+.registration-blader-guest{color:#fff;font-weight:700}
 .registration-trx-value{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.2px;color:var(--blue)}
 @media(max-width:600px){
  .registration-admin-records-head{grid-template-columns:1fr}
@@ -3320,8 +3323,10 @@ async function loadRegistrationAdminList(){
  host.innerHTML='<p class="muted">Loading registration records…</p>';
  const {data:rows,error}=await sb.rpc('admin_list_tournament_registrations',{p_tournament_id:tournamentId});
  if(error){host.textContent='Could not load registrations: '+error.message;return;}
- host.innerHTML=(rows||[]).length?'<table class="registration-records-table"><thead><tr><th>Blader</th><th>bKash TrxID</th><th>Facebook ID</th><th>Registered</th><th>Action</th></tr></thead><tbody>'+(rows||[]).map(r=>'<tr><td><strong>'+E(r.blader_name)+'</strong><small class="registration-real-name">('+E(r.real_name||'—')+')</small></td><td><strong class="registration-trx-value">'+E(r.bkash_trx_id||'—')+'</strong></td><td>'+E(r.facebook_id||'—')+'</td><td>'+E(registrationDateTime(r.created_at))+'</td><td><button type="button" class="small danger" data-delete-registration="'+E(r.id)+'" data-registration-name="'+E(r.blader_name)+'">Delete</button></td></tr>').join('')+'</tbody></table>':'<p class="muted">No registrations for this tournament yet.</p>';
+ host.innerHTML=(rows||[]).length?'<table class="registration-records-table"><thead><tr><th>Blader</th><th>bKash TrxID</th><th>Facebook ID</th><th>Registered</th><th>Action</th></tr></thead><tbody>'+(rows||[]).map(r=>{const linkedPlayer=!!(r.player_id&&data.players.some(p=>p.id===r.player_id));const blader=linkedPlayer?'<button type="button" class="registration-blader-profile" data-registration-profile="'+E(r.player_id)+'">'+E(r.blader_name)+'</button>':'<strong class="registration-blader-guest">'+E(r.blader_name)+'</strong>';return '<tr><td>'+blader+'<small class="registration-real-name">('+E(r.real_name||'—')+')</small></td><td><strong class="registration-trx-value">'+E(r.bkash_trx_id||'—')+'</strong></td><td>'+E(r.facebook_id||'—')+'</td><td>'+E(registrationDateTime(r.created_at))+'</td><td><button type="button" class="small danger" data-delete-registration="'+E(r.id)+'" data-registration-name="'+E(r.blader_name)+'">Delete</button></td></tr>';}).join('')+'</tbody></table>':'<p class="muted">No registrations for this tournament yet.</p>';
  host.onclick=async event=>{
+  const profileLink=event.target.closest('[data-registration-profile]');
+  if(profileLink){const playerId=profileLink.dataset.registrationProfile;if(data.players.some(p=>p.id===playerId))await openPlayerProfile(playerId);return;}
   const button=event.target.closest('[data-delete-registration]');
   if(!button)return;
   const registrationId=button.dataset.deleteRegistration;
