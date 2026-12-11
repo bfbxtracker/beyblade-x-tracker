@@ -4528,9 +4528,12 @@ $('matchDate').value=new Date().toLocaleDateString('en-CA');
 await refreshAuth();
 // Only the dedicated tournament-registration share link requires sign-in first.
 const registrationShareParams=new URLSearchParams(window.location.search);
-if(registrationShareParams.get('share')==='1796943648256'&&!session?.user){
+const isDedicatedRegistrationLink=registrationShareParams.get('share')==='1796943648256';
+if(isDedicatedRegistrationLink&&!session?.user){
  try{sessionStorage.setItem('bfbx_registration_login_redirect','1');}catch(e){}
- history.replaceState(null,document.title,location.pathname+'#admin');
+ // Keep the share token in the address bar so the login handler can reliably
+ // recover the intended destination even if sessionStorage is unavailable.
+ history.replaceState(null,document.title,location.pathname+location.search+'#admin');
 }
 if(new URLSearchParams(window.location.search).get('welcome')==='1'&&session?.user){
  $('emailWelcomeScreen').classList.add('active');
@@ -4552,7 +4555,10 @@ const hashRoute=decodeURIComponent((location.hash||'').replace(/^#/,'')).split('
 // The URL hash is the canonical current page. Honour every valid route, including #overview;
  // only fall back to saved browser state when the URL has no valid route.
 const restoreView=allowedRoutes.includes(hashRoute)?hashRoute:(allowedRoutes.includes(savedNav.view)?savedNav.view:'overview');
-if(!isAdmin&&restoreView==='admin'){setView('overview');}
+// A signed-out visitor arriving through the dedicated registration share link
+// must remain on the login screen, regardless of any previously saved dashboard route.
+if(isDedicatedRegistrationLink&&!session?.user){setView('admin');}
+else if(!isAdmin&&restoreView==='admin'){setView('overview');}
 else if(['players','combos','myProfile','matches'].includes(restoreView)&&!isAdmin&&!isViewer){setView('admin');}
 else if(restoreView==='tournaments'&&savedNav.tournamentId&&data.tournaments.some(t=>t.id===savedNav.tournamentId)){openTournamentWorkspace(savedNav.tournamentId);selectedTournamentTab=['groups','matches','table','bracket','bladers'].includes(savedNav.tournamentTab)?savedNav.tournamentTab:'groups';selectedTableGroup=savedNav.tableGroup||'all';renderTournamentTab();if(savedNav.bracketMode==='list'){document.querySelectorAll('[data-bracket-view]').forEach(b=>b.classList.toggle('active',b.dataset.bracketView==='list'));document.querySelectorAll('[data-bracket-panel]').forEach(p=>p.classList.toggle('hide',p.dataset.bracketPanel!=='list'));}setView('tournaments');}
 else if(restoreView==='playerProfile'&&savedNav.profileId&&data.players.some(p=>p.id===savedNav.profileId)){profileReturnState=savedNav.profileReturnState||null;window.bfbxRestoringNavigation=true;openPlayerProfile(savedNav.profileId);window.bfbxRestoringNavigation=false;}
