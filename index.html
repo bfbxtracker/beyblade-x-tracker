@@ -2121,6 +2121,25 @@ body.has-site-background{background-color:#050505!important;background-image:lin
 
 .main-share-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .main-share-links button{font-size:12px}
+
+/* Registration records: persistent visual distinction for linked profiles vs guests. */
+#adminPanel .registration-records-table button.registration-blader-profile,
+#adminPanel .registration-records-table button.registration-blader-profile:visited,
+#adminPanel .registration-records-table button.registration-blader-profile:hover,
+#adminPanel .registration-records-table button.registration-blader-profile:focus,
+#adminPanel .registration-records-table button.registration-blader-profile:active{
+ color:#43BEC6!important;
+ -webkit-text-fill-color:#43BEC6!important;
+ font-weight:800!important;
+ background:transparent!important;
+ background-color:transparent!important;
+ border:0!important;
+ box-shadow:none!important;
+ text-decoration:none;
+}
+#adminPanel .registration-records-table button.registration-blader-profile:hover,
+#adminPanel .registration-records-table button.registration-blader-profile:focus-visible{text-decoration:underline!important;}
+#adminPanel .registration-records-table .registration-blader-guest{color:#fff!important;font-weight:700!important;}
 </style>
 <meta name="description" content="BeyFans X BD tournament registration, event details and player sign-up.">
 <meta property="og:type" content="website">
