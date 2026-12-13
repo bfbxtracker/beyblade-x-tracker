@@ -2167,6 +2167,9 @@ body.has-site-background{background-color:#050505!important;background-image:lin
  #combosTable .meta-part-image{width:21px!important;height:21px!important;flex:0 0 21px!important}
 }
 
+/* Stack each saved deck combo on its own line without changing its text size. */
+.my-deck-combo-lines{display:flex;flex-direction:column;gap:3px;min-width:0}
+.my-deck-combo-line{display:block;min-width:0;line-height:1.4;overflow-wrap:anywhere}
 /* My Profile > My Beyblade Decks: compact created-deck combo details on mobile. */
 @media(max-width:600px){
  #myProfileDecks,#myProfileDecks .table-scroll{
@@ -3559,9 +3562,12 @@ $('closeMyProfileModal')?.addEventListener('click',closeMyProfileModal);
 $('cancelMyProfileEdit')?.addEventListener('click',closeMyProfileModal);
 $('myProfileModal')?.addEventListener('click',e=>{if(e.target===$('myProfileModal'))closeMyProfileModal();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('myProfileModal')?.classList.contains('hide'))closeMyProfileModal();});
+function myDeckComboLines(parts){
+ return '<div class="my-deck-combo-lines">'+(parts||[]).map(x=>'<div class="my-deck-combo-line">'+E([x.blade,x.ratchet||'No Ratchet',x.bit].filter(Boolean).join(' / '))+'</div>').join('')+'</div>';
+}
 function renderMyProfileDeckTable(p){
- const rows=readMyDecks(p).map(d=>row([E(d.name),E((d.parts||[]).map(x=>[x.blade,x.ratchet||'No Ratchet',x.bit].filter(Boolean).join(' / ')).join(' · ')),'<button type="button" class="small" data-my-deck-edit="'+E(d.id)+'">Edit</button> <button type="button" class="small danger" data-my-deck-delete="'+E(d.id)+'">Delete</button>']));
- myRegistrationDecks.filter(d=>d.deck?.length===3).forEach(d=>rows.push(row([E('Tournament Deck · '+(d.tournament_name||'Tournament')),E((d.deck||[]).map(x=>[x.blade,x.ratchet||'No Ratchet',x.bit].filter(Boolean).join(' / ')).join(' · ')),(d.is_open?'<button type="button" class="small" data-my-registration-deck-edit="'+E(d.tournament_id)+'">Edit</button>':'<span class="muted">Locked — registration closed</span>')+' <button type="button" class="small danger" data-my-registration-deck-delete="'+E(d.tournament_id)+'">Delete</button>'])));
+ const rows=readMyDecks(p).map(d=>row([E(d.name),myDeckComboLines(d.parts),'<button type="button" class="small" data-my-deck-edit="'+E(d.id)+'">Edit</button> <button type="button" class="small danger" data-my-deck-delete="'+E(d.id)+'">Delete</button>']));
+ myRegistrationDecks.filter(d=>d.deck?.length===3).forEach(d=>rows.push(row([E('Tournament Deck · '+(d.tournament_name||'Tournament')),myDeckComboLines(d.deck),(d.is_open?'<button type="button" class="small" data-my-registration-deck-edit="'+E(d.tournament_id)+'">Edit</button>':'<span class="muted">Locked — registration closed</span>')+' <button type="button" class="small danger" data-my-registration-deck-delete="'+E(d.tournament_id)+'">Delete</button>'])));
  $('myProfileDecks').innerHTML='<div class="table-scroll">'+(rows.length?table(['Deck','Combos','Actions'],rows):'<div class="empty">No Decks created yet.</div>')+'</div>';
 }
 function renderMyProfile(){
