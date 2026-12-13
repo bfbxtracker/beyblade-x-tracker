@@ -3395,7 +3395,7 @@ async function submitTournamentRegistration(){
   await loadMyRegistrationDecks();
   activeRegistrationSettings={...activeRegistrationSettings,is_registered:true};
   renderRegistrationPage();
- }catch(e){message.textContent=e.message||'Could not submit registration.';button.disabled=false;button.textContent='Submit registration';}
+ }catch(e){if(String(e.message||'').includes('SORRY BLADER, DERI KORE FELSO!!! Registration closed.')){activeRegistrationSettings={...activeRegistrationSettings,is_open:false,is_registered:false};renderRegistrationPage();return;}message.textContent=e.message||'Could not submit registration.';button.disabled=false;button.textContent='Submit registration';}
 }
 async function loadActiveRegistration(){
  const {data,error}=await sb.rpc('get_active_tournament_registration');if(error)throw error;
