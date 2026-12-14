@@ -3375,7 +3375,7 @@ async function submitTournamentRegistration(){
  const profile=isVerified?(data.players||[]).find(p=>p.auth_user_id===session.user.id):null;
  const realName=$('registrationRealName')?.value.trim()||'';
  const bkashTrxId=$('registrationBkashTrxId')?.value.trim()||'';
- if(!/^[a-zA-Z0-9]{10,11}$/.test(bkashTrxId)){message.textContent='Enter a valid bKash or Nagad TrxID containing 8, 9, 10, or 11 letters and numbers.';return;}
+ if(!/^[a-zA-Z0-9]{8,11}$/.test(bkashTrxId)){message.textContent='Enter a valid bKash or Nagad TrxID containing 8, 9, 10, or 11 letters and numbers.';return;}
  if(!isVerified&&!realName){message.textContent='Your real name is required.';return;}
  if(isVerified&&!profile){message.textContent='Your account has no linked Blader profile.';return;}
  let deck=[];
