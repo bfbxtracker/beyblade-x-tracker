@@ -2295,7 +2295,7 @@ body.has-site-background{background-color:#050505!important;background-image:lin
 <div class="community-rules-modal hide" id="tournamentRulesModal" role="dialog" aria-modal="true" aria-labelledby="tournamentRulesTitle">
  <div class="community-rules-dialog tournament-rules-dialog">
   <div class="community-rules-head"><div><small>BEYFANS X BD</small><h2 id="tournamentRulesTitle">🏆 BEYFANS X TOURNAMENT RULES</h2></div><div class="community-rules-head-actions"><button type="button" id="tournamentRulesCopyLink" class="community-rules-copy-link" aria-label="Copy tournament rules link" title="Copy tournament rules link">🔗</button><button type="button" id="tournamentRulesClose" aria-label="Close tournament rules">×</button></div></div>
-  <ol class="community-rules-list tournament-rules-list">
+  <ol class="community-rules-list tournament-rules-list" id="tournamentRulesContent">
    <li><strong>ALLOWED BEYBLADES &amp; ACCESSORIES</strong><ul><li>Only Fake/Replica X Beyblades and parts are allowed.</li><li>Real/Original Takara Tomy or Hasbro X Beyblades and parts are NOT ALLOWED.</li><li>Real/Original launchers and accessories are allowed.</li><li>Other Series Beyblades or accessories (MFB, Burst, OG) are NOT ALLOWED.</li></ul></li>
    <li><strong>POINT SYSTEM</strong><ul><li>Burst Finish — 2 Points</li><li>Knockout / Over Finish — 2 Points</li><li>Extreme Finish — 3 Points</li><li>Spin Finish — 1 Point</li><li>Self KO — 1 Point</li></ul></li>
    <li><strong>FOULS &amp; PENALTIES</strong><ul><li>Touching or moving the stadium during a battle.</li><li>Launching before the referee's call (Early Launch).</li><li>Launching after the opponent has launched (Late Launch).</li><li>The referee may ask for a restart or give a penalty for a foul.</li><li>If a player makes multiple fouls, the opponent will get 1 extra point.</li><li>Players cannot ask for a relaunch after a proper launch.</li></ul></li>
@@ -2410,7 +2410,7 @@ body.has-site-background{background-color:#050505!important;background-image:lin
 <div class="panel wide"><h3>Record / Edit Match</h3><form id="matchForm"><input type="hidden" id="matchId"><div class="form-grid"><div><label>Date *</label><input id="matchDate" type="date" required></div><div><label>Tournament</label><select id="matchTournament"></select></div><div><label>Group (optional)</label><select id="matchGroup"><option value="">No group / knockout</option></select></div><div><label>Round</label><input id="matchRound" placeholder="Final / Round 1"></div><div><label>Fixture status</label><select id="matchStatus"><option value="completed">Completed result</option><option value="scheduled">Scheduled fixture</option></select></div><div><label>Player 1 *</label><input id="matchP1" list="matchBladerOptions" maxlength="100" placeholder="Choose or type any Blader name" autocomplete="off" required><small id="matchP1ViewerHint" class="muted player-viewer-hint"></small></div><div><label>Player 2 *</label><input id="matchP2" list="matchBladerOptions" maxlength="100" placeholder="Choose or type any Blader name" autocomplete="off" required><small id="matchP2ViewerHint" class="muted player-viewer-hint"></small></div><datalist id="matchBladerOptions"></datalist><div><label>Player 1 Combo</label><select id="matchC1"></select></div><div><label>Player 2 Combo</label><select id="matchC2"></select></div><div><label>Finish type</label><select id="matchFinish"></select></div><div><label>Finish winner</label><select id="matchWinner"><option value="1">Player 1</option><option value="2">Player 2</option></select></div><div><label>Player 1 points *</label><input id="matchS1" type="number" min="0" step="1" value="0" required></div><div><label>Player 2 points *</label><input id="matchS2" type="number" min="0" step="1" value="0" required></div></div><label>Notes</label><input id="matchNotes"><div class="actions"><button type="button" id="applyPoints">Apply finish points</button><button class="primary" type="submit" id="matchSave">Save match</button><button type="button" class="ghost" data-reset="match">Clear</button></div></form><h3 style="margin-top:19px">Existing matches</h3><div id="adminMatches"></div></div>
 
 </div>
-<div class="panel section" id="superAdminOnly"><h3>Approved Viewers</h3><p class="muted">Add a person's name and email to allow that email to view full tournament details. They must then create an account on the website using the same email and verify it. Approved viewers can view but cannot edit records.</p><form id="viewerForm"><div class="form-grid"><div><label>Viewer name *</label><input id="viewerName" required maxlength="100" placeholder="Full name"></div><div><label>Viewer email *</label><input id="viewerEmail" type="email" required maxlength="254" placeholder="name@example.com"></div></div><div class="actions"><button type="submit" class="primary">Approve viewer email</button></div></form><div id="viewerList" style="margin-top:12px"></div>
+<div class="panel section" id="superAdminOnly"><div class="panel section" style="margin-bottom:18px"><h3>🏆 Tournament Rules Editor</h3><p class="muted">Edit the rules shown in the public tournament rules popup and registration page. Use <strong>## Heading</strong> for each section, <strong>-</strong> for bullet points, and <strong>&gt;</strong> for paragraph notes. Only the main admin can save changes.</p><label for="tournamentRulesEditor">Tournament rules content</label><textarea id="tournamentRulesEditor" rows="22" maxlength="30000" placeholder="Loading current tournament rules…"></textarea><div class="actions"><button type="button" class="primary" id="saveTournamentRules">Save tournament rules</button><button type="button" class="ghost" id="reloadTournamentRules">Reload saved rules</button></div><p id="tournamentRulesEditorStatus" class="muted" aria-live="polite"></p></div><h3>Approved Viewers</h3><p class="muted">Add a person's name and email to allow that email to view full tournament details. They must then create an account on the website using the same email and verify it. Approved viewers can view but cannot edit records.</p><form id="viewerForm"><div class="form-grid"><div><label>Viewer name *</label><input id="viewerName" required maxlength="100" placeholder="Full name"></div><div><label>Viewer email *</label><input id="viewerEmail" type="email" required maxlength="254" placeholder="name@example.com"></div></div><div class="actions"><button type="submit" class="primary">Approve viewer email</button></div></form><div id="viewerList" style="margin-top:12px"></div>
 
 </div>
 <div class="panel section" id="superAdminAuditOnly">
@@ -4703,6 +4703,47 @@ else if(restoreView==='playerProfile'&&savedNav.profileId&&data.players.some(p=>
 else if(allowedRoutes.includes(restoreView)){selectedTournamentId=restoreView==='tournaments'?selectedTournamentId:null;setView(restoreView);}
 else setView('overview');
 }
+
+
+function renderTournamentRulesText(source){
+ const list=document.getElementById('tournamentRulesContent');if(!list)return;
+ const sections=[];let current=null;
+ String(source||'').split(/\\r?\\n/).forEach(raw=>{
+  const line=raw.trim();if(!line)return;
+  if(line.startsWith('## ')){current={title:line.slice(3).trim(),bullets:[],paragraphs:[]};sections.push(current);return;}
+  if(!current){current={title:'',bullets:[],paragraphs:[]};sections.push(current);}
+  if(line.startsWith('- '))current.bullets.push(line.slice(2).trim());
+  else if(line.startsWith('> '))current.paragraphs.push(line.slice(2).trim());
+  else current.paragraphs.push(line);
+ });
+ list.innerHTML=sections.map(section=>'<li>'+(section.title?'<strong>'+E(section.title)+'</strong>':'')+(section.paragraphs.length?section.paragraphs.map(p=>'<p>'+E(p)+'</p>').join(''):'')+(section.bullets.length?'<ul>'+section.bullets.map(b=>'<li>'+E(b)+'</li>').join('')+'</ul>':'')+'</li>').join('');
+}
+async function loadTournamentRules(){
+ const status=document.getElementById('tournamentRulesEditorStatus');
+ const {data,error}=await sb.rpc('get_bx_tournament_rules');if(error)throw error;
+ if(typeof data!=='string'||!data.trim())throw new Error('No saved tournament rules were returned.');
+ renderTournamentRulesText(data);
+ const editor=document.getElementById('tournamentRulesEditor');if(editor&&isSuperAdmin)editor.value=data;
+ if(status)status.textContent='Saved rules loaded successfully.';
+}
+document.getElementById('saveTournamentRules')?.addEventListener('click',async()=>{
+ if(!isSuperAdmin)return;
+ const editor=document.getElementById('tournamentRulesEditor'),status=document.getElementById('tournamentRulesEditorStatus'),button=document.getElementById('saveTournamentRules');
+ const rulesText=editor?.value||'';
+ if(!rulesText.trim()){if(status)status.textContent='Tournament rules cannot be empty.';return;}
+ button.disabled=true;if(status)status.textContent='Saving tournament rules…';
+ try{
+  const {error}=await sb.rpc('save_bx_tournament_rules',{p_rules_text:rulesText});if(error)throw error;
+  renderTournamentRulesText(rulesText);if(status)status.textContent='Tournament rules saved. The public popup now shows the updated version.';
+ }catch(error){if(status)status.textContent=error.message||'Could not save tournament rules.';}
+ finally{button.disabled=false;}
+});
+document.getElementById('reloadTournamentRules')?.addEventListener('click',async()=>{
+ const status=document.getElementById('tournamentRulesEditorStatus');
+ try{if(status)status.textContent='Reloading saved rules…';await loadTournamentRules();}
+ catch(error){if(status)status.textContent=error.message||'Could not load tournament rules.';}
+});
+void loadTournamentRules().catch(error=>console.error('Could not load tournament rules:',error));
 
 const tournamentRulesModal=document.getElementById('tournamentRulesModal');
 const openTournamentRules=()=>{tournamentRulesModal?.classList.remove('hide');document.body.style.overflow='hidden';document.getElementById('tournamentRulesClose')?.focus();};
