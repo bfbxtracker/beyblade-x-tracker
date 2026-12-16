@@ -27,6 +27,16 @@
 .community-rules-dialog{width:min(760px,100%);max-height:min(88vh,900px);overflow:auto;padding:22px 24px;background:#0b1115;border:1px solid #ff4545;border-top:5px solid #ed1717;border-radius:12px;color:#eef7fb;box-shadow:0 0 24px rgba(255,0,0,.22),0 20px 70px rgba(0,0,0,.75)}
 .community-rules-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:12px;border-bottom:1px solid rgba(255,75,75,.35)}
 .community-rules-head-actions{display:flex;align-items:center;gap:8px}
+.tournament-rules-edit-button{width:38px;height:38px;flex:0 0 38px;padding:0;border:1px solid #43BEC6;border-radius:7px;background:#10283a;color:#7dc8f7;font-size:19px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 0 9px rgba(67,190,198,.18)}
+.tournament-rules-edit-button:hover{background:#173b56;color:#a6ddff;border-color:#7dc8f7}
+.tournament-rules-editor-modal{z-index:12010;background:rgba(0,0,0,.9)}
+.tournament-rules-editor-dialog{border-color:#43BEC6;border-top-color:#43BEC6;box-shadow:0 0 24px rgba(67,190,198,.2),0 20px 70px rgba(0,0,0,.8)}
+.tournament-rules-editor-dialog .community-rules-head{border-bottom-color:rgba(67,190,198,.35)}
+.tournament-rules-editor-dialog .community-rules-head small{color:#43BEC6}
+.tournament-rules-editor-dialog label{color:#a6ddff}
+.tournament-rules-editor-dialog textarea{width:100%;min-height:300px;resize:vertical;background:#071522;color:#eefafa;border:1px solid #31566b;border-radius:9px;padding:13px;font:14px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap}
+.tournament-rules-editor-dialog textarea:focus{outline:2px solid #43BEC6;border-color:#43BEC6}
+@media(max-width:440px){.tournament-rules-edit-button{width:34px;height:34px;flex-basis:34px;font-size:17px}}
 .community-rules-copy-link{width:38px;height:38px;flex:0 0 38px;padding:0;border:1px solid #43BEC6;border-radius:7px;background:#43BEC6;color:#061719;font-size:19px;font-weight:900;line-height:1;display:inline-flex;align-items:center;justify-content:center}
 @media(max-width:440px){.community-rules-head-actions{gap:5px}.community-rules-copy-link{width:34px;height:34px;flex-basis:34px;font-size:17px}}
 .community-rules-head small{color:#ff6666;font-weight:900;letter-spacing:1.5px}
@@ -2294,7 +2304,7 @@ body.has-site-background{background-color:#050505!important;background-image:lin
 </div>
 <div class="community-rules-modal hide" id="tournamentRulesModal" role="dialog" aria-modal="true" aria-labelledby="tournamentRulesTitle">
  <div class="community-rules-dialog tournament-rules-dialog">
-  <div class="community-rules-head"><div><small>BEYFANS X BD</small><h2 id="tournamentRulesTitle">🏆 BEYFANS X TOURNAMENT RULES</h2></div><div class="community-rules-head-actions"><button type="button" id="tournamentRulesCopyLink" class="community-rules-copy-link" aria-label="Copy tournament rules link" title="Copy tournament rules link">🔗</button><button type="button" id="tournamentRulesClose" aria-label="Close tournament rules">×</button></div></div>
+  <div class="community-rules-head"><div><small>BEYFANS X BD</small><h2 id="tournamentRulesTitle">🏆 BEYFANS X TOURNAMENT RULES</h2></div><div class="community-rules-head-actions"><button type="button" id="tournamentRulesEditOpen" class="tournament-rules-edit-button hide" aria-label="Edit tournament rules" title="Edit tournament rules">⚙️</button><button type="button" id="tournamentRulesCopyLink" class="community-rules-copy-link" aria-label="Copy tournament rules link" title="Copy tournament rules link">🔗</button><button type="button" id="tournamentRulesClose" aria-label="Close tournament rules">×</button></div></div>
   <ol class="community-rules-list tournament-rules-list" id="tournamentRulesContent">
    <li><strong>ALLOWED BEYBLADES &amp; ACCESSORIES</strong><ul><li>Only Fake/Replica X Beyblades and parts are allowed.</li><li>Real/Original Takara Tomy or Hasbro X Beyblades and parts are NOT ALLOWED.</li><li>Real/Original launchers and accessories are allowed.</li><li>Other Series Beyblades or accessories (MFB, Burst, OG) are NOT ALLOWED.</li></ul></li>
    <li><strong>POINT SYSTEM</strong><ul><li>Burst Finish — 2 Points</li><li>Knockout / Over Finish — 2 Points</li><li>Extreme Finish — 3 Points</li><li>Spin Finish — 1 Point</li><li>Self KO — 1 Point</li></ul></li>
@@ -2308,6 +2318,16 @@ body.has-site-background{background-color:#050505!important;background-image:lin
    <li><strong>FINAL RULES</strong><ul><li>Every player must know and follow these rules to keep the tournament fair and fun for everyone.</li><li>Not knowing the rules is not an excuse.</li><li>Players who break the rules may be warned or disqualified.</li><li>By joining the tournament, all players agree to follow these rules.</li></ul></li>
   </ol>
   <div class="tournament-rules-note"><strong>3...2...1 GO SHOOT!</strong><span>~ BEYBLADE FANS BD</span></div>
+ </div>
+</div>
+<div class="community-rules-modal hide tournament-rules-editor-modal" id="tournamentRulesEditorModal" role="dialog" aria-modal="true" aria-labelledby="tournamentRulesEditorTitle">
+ <div class="community-rules-dialog tournament-rules-editor-dialog">
+  <div class="community-rules-head"><div><small>MAIN ADMIN ONLY</small><h2 id="tournamentRulesEditorTitle">⚙️ EDIT TOURNAMENT RULES</h2></div><button type="button" id="tournamentRulesEditorClose" aria-label="Close rules editor">×</button></div>
+  <p class="community-rules-intro">Rewrite existing rules, add new sections or remove rules. Use <strong>## Heading</strong> for section titles, <strong>-</strong> for bullet points and <strong>&gt;</strong> for paragraph notes.</p>
+  <label for="tournamentRulesEditor">Tournament rules content</label>
+  <textarea id="tournamentRulesEditor" rows="20" maxlength="30000" placeholder="Loading current tournament rules…"></textarea>
+  <div class="actions"><button type="button" class="primary" id="saveTournamentRules">Save changes</button><button type="button" class="ghost" id="reloadTournamentRules">Reload saved rules</button></div>
+  <p id="tournamentRulesEditorStatus" class="muted" aria-live="polite"></p>
  </div>
 </div>
 <main class="wrap">
@@ -2410,7 +2430,7 @@ body.has-site-background{background-color:#050505!important;background-image:lin
 <div class="panel wide"><h3>Record / Edit Match</h3><form id="matchForm"><input type="hidden" id="matchId"><div class="form-grid"><div><label>Date *</label><input id="matchDate" type="date" required></div><div><label>Tournament</label><select id="matchTournament"></select></div><div><label>Group (optional)</label><select id="matchGroup"><option value="">No group / knockout</option></select></div><div><label>Round</label><input id="matchRound" placeholder="Final / Round 1"></div><div><label>Fixture status</label><select id="matchStatus"><option value="completed">Completed result</option><option value="scheduled">Scheduled fixture</option></select></div><div><label>Player 1 *</label><input id="matchP1" list="matchBladerOptions" maxlength="100" placeholder="Choose or type any Blader name" autocomplete="off" required><small id="matchP1ViewerHint" class="muted player-viewer-hint"></small></div><div><label>Player 2 *</label><input id="matchP2" list="matchBladerOptions" maxlength="100" placeholder="Choose or type any Blader name" autocomplete="off" required><small id="matchP2ViewerHint" class="muted player-viewer-hint"></small></div><datalist id="matchBladerOptions"></datalist><div><label>Player 1 Combo</label><select id="matchC1"></select></div><div><label>Player 2 Combo</label><select id="matchC2"></select></div><div><label>Finish type</label><select id="matchFinish"></select></div><div><label>Finish winner</label><select id="matchWinner"><option value="1">Player 1</option><option value="2">Player 2</option></select></div><div><label>Player 1 points *</label><input id="matchS1" type="number" min="0" step="1" value="0" required></div><div><label>Player 2 points *</label><input id="matchS2" type="number" min="0" step="1" value="0" required></div></div><label>Notes</label><input id="matchNotes"><div class="actions"><button type="button" id="applyPoints">Apply finish points</button><button class="primary" type="submit" id="matchSave">Save match</button><button type="button" class="ghost" data-reset="match">Clear</button></div></form><h3 style="margin-top:19px">Existing matches</h3><div id="adminMatches"></div></div>
 
 </div>
-<div class="panel section" id="superAdminOnly"><div class="panel section" style="margin-bottom:18px"><h3>🏆 Tournament Rules Editor</h3><p class="muted">Edit the rules shown in the public tournament rules popup and registration page. Use <strong>## Heading</strong> for each section, <strong>-</strong> for bullet points, and <strong>&gt;</strong> for paragraph notes. Only the main admin can save changes.</p><label for="tournamentRulesEditor">Tournament rules content</label><textarea id="tournamentRulesEditor" rows="22" maxlength="30000" placeholder="Loading current tournament rules…"></textarea><div class="actions"><button type="button" class="primary" id="saveTournamentRules">Save tournament rules</button><button type="button" class="ghost" id="reloadTournamentRules">Reload saved rules</button></div><p id="tournamentRulesEditorStatus" class="muted" aria-live="polite"></p></div><h3>Approved Viewers</h3><p class="muted">Add a person's name and email to allow that email to view full tournament details. They must then create an account on the website using the same email and verify it. Approved viewers can view but cannot edit records.</p><form id="viewerForm"><div class="form-grid"><div><label>Viewer name *</label><input id="viewerName" required maxlength="100" placeholder="Full name"></div><div><label>Viewer email *</label><input id="viewerEmail" type="email" required maxlength="254" placeholder="name@example.com"></div></div><div class="actions"><button type="submit" class="primary">Approve viewer email</button></div></form><div id="viewerList" style="margin-top:12px"></div>
+<div class="panel section" id="superAdminOnly"><h3>Approved Viewers</h3><p class="muted">Add a person's name and email to allow that email to view full tournament details. They must then create an account on the website using the same email and verify it. Approved viewers can view but cannot edit records.</p><form id="viewerForm"><div class="form-grid"><div><label>Viewer name *</label><input id="viewerName" required maxlength="100" placeholder="Full name"></div><div><label>Viewer email *</label><input id="viewerEmail" type="email" required maxlength="254" placeholder="name@example.com"></div></div><div class="actions"><button type="submit" class="primary">Approve viewer email</button></div></form><div id="viewerList" style="margin-top:12px"></div>
 
 </div>
 <div class="panel section" id="superAdminAuditOnly">
@@ -3802,11 +3822,13 @@ async function refreshAuth(){
   viewAs=isAdmin?'admin':isViewer?'member':'public';
   document.body.classList.remove('view-as-member','view-as-public','view-as-admin','restricted-admin');if(isAdmin&&!isSuperAdmin)document.body.classList.add('restricted-admin');if(isSinanContentAdmin)document.body.classList.add('sinan-delete-enabled');else document.body.classList.remove('sinan-delete-enabled');
   window.bfbxAuthError=null;
+  document.getElementById("tournamentRulesEditOpen")?.classList.toggle("hide",!isSuperAdmin);
   showAuth();syncDeckVisibilityControls();
  }catch(e){
   console.error('BFB X Tracker authentication check failed:',e);
   window.bfbxAuthError=e?.message||String(e);
   session=null;isAdmin=false;isSuperAdmin=false;isViewer=false;viewAs='public';
+  document.getElementById("tournamentRulesEditOpen")?.classList.add("hide");
   document.body.classList.remove('view-as-member','view-as-public','view-as-admin','restricted-admin');
   showAuth();
   $('viewAsSelect').classList.add('hide');$('viewAsLabel').classList.add('hide');
@@ -4745,6 +4767,18 @@ document.getElementById('reloadTournamentRules')?.addEventListener('click',async
 });
 void loadTournamentRules().catch(error=>console.error('Could not load tournament rules:',error));
 
+const tournamentRulesEditorModal=document.getElementById('tournamentRulesEditorModal');
+const openTournamentRulesEditor=async()=>{
+ if(!isSuperAdmin)return;
+ tournamentRulesEditorModal?.classList.remove('hide');document.body.style.overflow='hidden';
+ const status=document.getElementById('tournamentRulesEditorStatus');if(status)status.textContent='Loading saved rules…';
+ try{await loadTournamentRules();document.getElementById('tournamentRulesEditor')?.focus();}
+ catch(error){if(status)status.textContent=error.message||'Could not load tournament rules.';}
+};
+const closeTournamentRulesEditor=()=>{tournamentRulesEditorModal?.classList.add('hide');if(tournamentRulesModal&&!tournamentRulesModal.classList.contains('hide'))document.body.style.overflow='hidden';else document.body.style.overflow='';};
+document.getElementById('tournamentRulesEditOpen')?.addEventListener('click',openTournamentRulesEditor);
+document.getElementById('tournamentRulesEditorClose')?.addEventListener('click',closeTournamentRulesEditor);
+tournamentRulesEditorModal?.addEventListener('click',e=>{if(e.target===tournamentRulesEditorModal)closeTournamentRulesEditor();});
 const tournamentRulesModal=document.getElementById('tournamentRulesModal');
 const openTournamentRules=()=>{tournamentRulesModal?.classList.remove('hide');document.body.style.overflow='hidden';document.getElementById('tournamentRulesClose')?.focus();};
 const closeTournamentRules=()=>{tournamentRulesModal?.classList.add('hide');document.body.style.overflow='';document.getElementById('tournamentRulesOpen')?.focus();};
@@ -4759,7 +4793,7 @@ const closeCommunityRules=()=>{communityRulesModal?.classList.add('hide');docume
 document.getElementById('communityRulesClose')?.addEventListener('click',closeCommunityRules);
 document.getElementById('communityRulesCopyLink')?.addEventListener('click',async()=>{const shareUrl=location.origin+location.pathname+'?community-rules=1';const button=document.getElementById('communityRulesCopyLink');try{await navigator.clipboard.writeText(shareUrl);button.textContent='✓';}catch(err){const field=document.createElement('textarea');field.value=shareUrl;field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();try{document.execCommand('copy');button.textContent='✓ Link copied';}catch(copyErr){button.textContent='!';}field.remove();}setTimeout(()=>{button.textContent='🔗';},2200);});
 communityRulesModal?.addEventListener('click',e=>{if(e.target===communityRulesModal)closeCommunityRules();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(tournamentRulesModal&&!tournamentRulesModal.classList.contains('hide'))closeTournamentRules();else if(communityRulesModal&&!communityRulesModal.classList.contains('hide'))closeCommunityRules();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(tournamentRulesEditorModal&&!tournamentRulesEditorModal.classList.contains('hide'))closeTournamentRulesEditor();else if(tournamentRulesModal&&!tournamentRulesModal.classList.contains('hide'))closeTournamentRules();else if(communityRulesModal&&!communityRulesModal.classList.contains('hide'))closeCommunityRules();}});
 const rulesQuery=new URLSearchParams(location.search);if(rulesQuery.get('community-rules')==='1'){communityRulesModal?.classList.remove('hide');document.body.style.overflow='hidden';}if(rulesQuery.get('tournament-rules')==='1'){tournamentRulesModal?.classList.remove('hide');document.body.style.overflow='hidden';}
 setInterval(()=>{if(document.visibilityState==='visible')void loadAll().then(applyViewAs);},900000);
 window.__bfbxAppReady=true;document.getElementById('bfbxBootDiagnostic')?.remove();
