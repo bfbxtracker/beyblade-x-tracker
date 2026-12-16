@@ -4708,7 +4708,7 @@ else setView('overview');
 function renderTournamentRulesText(source){
  const list=document.getElementById('tournamentRulesContent');if(!list)return;
  const sections=[];let current=null;
- String(source||'').split(/\\r?\\n/).forEach(raw=>{
+ String(source||'').split(/\r?\n/).forEach(raw=>{
   const line=raw.trim();if(!line)return;
   if(line.startsWith('## ')){current={title:line.slice(3).trim(),bullets:[],paragraphs:[]};sections.push(current);return;}
   if(!current){current={title:'',bullets:[],paragraphs:[]};sections.push(current);}
