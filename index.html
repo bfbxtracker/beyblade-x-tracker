@@ -4813,13 +4813,16 @@ function renderTournamentRulesText(source){
  const sections=[];let current=null;
  String(source||'').split(/\r?\n/).forEach(raw=>{
   const line=raw.trim();if(!line)return;
-  if(line.startsWith('## ')){current={title:line.slice(3).trim(),bullets:[],paragraphs:[]};sections.push(current);return;}
-  if(!current){current={title:'',bullets:[],paragraphs:[]};sections.push(current);}
-  if(line.startsWith('- '))current.bullets.push(line.slice(2).trim());
-  else if(line.startsWith('> '))current.paragraphs.push(line.slice(2).trim());
-  else current.paragraphs.push(line);
+  if(line.startsWith('## ')){current={title:line.slice(3).trim(),blocks:[]};sections.push(current);return;}
+  if(!current){current={title:'',blocks:[]};sections.push(current);}
+  if(line.startsWith('- ')){
+   const last=current.blocks[current.blocks.length-1];
+   if(last?.type==='list')last.items.push(line.slice(2).trim());
+   else current.blocks.push({type:'list',items:[line.slice(2).trim()]});
+  }else if(line.startsWith('> '))current.blocks.push({type:'paragraph',text:line.slice(2).trim()});
+  else current.blocks.push({type:'paragraph',text:line});
  });
- list.innerHTML=sections.map(section=>'<li>'+(section.title?'<strong>'+E(section.title)+'</strong>':'')+(section.paragraphs.length?section.paragraphs.map(p=>'<p>'+E(p)+'</p>').join(''):'')+(section.bullets.length?'<ul>'+section.bullets.map(b=>'<li>'+E(b)+'</li>').join('')+'</ul>':'')+'</li>').join('');
+ list.innerHTML=sections.map(section=>'<li>'+(section.title?'<strong>'+E(section.title)+'</strong>':'')+section.blocks.map(block=>block.type==='list'?'<ul>'+block.items.map(item=>'<li>'+E(item)+'</li>').join('')+'</ul>':'<p>'+E(block.text)+'</p>').join('')+'</li>').join('');
 }
 async function loadTournamentRules(){
  const status=document.getElementById('tournamentRulesEditorStatus');
