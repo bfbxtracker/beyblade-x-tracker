@@ -2055,6 +2055,28 @@ body.has-site-background{background-color:#050505!important;background-image:lin
 .tournament-rules-dialog .community-rules-head small{color:#69baff}
 .tournament-rules-dialog .community-rules-head button:not(.community-rules-copy-link){border-color:#278fff;background:#064a9e}
 .tournament-rules-list>li::marker{color:#58b5ff}
+/* Replica Tournament Rulebook — structured section cards and callouts */
+.tournament-rules-dialog{background:linear-gradient(160deg,#0b141d 0%,#081017 55%,#0b1822 100%)}
+.tournament-rules-dialog .community-rules-head h2{max-width:620px;font-size:clamp(17px,2.5vw,23px);line-height:1.25;letter-spacing:.15px}
+.tournament-rules-list{padding-left:27px}
+.tournament-rules-list>li{margin:0 0 10px;padding:13px 14px 14px 13px;border:1px solid rgba(67,190,198,.19);border-left:3px solid #258ed2;border-radius:9px;background:linear-gradient(120deg,rgba(20,43,58,.72),rgba(9,20,28,.82));box-shadow:0 5px 16px rgba(0,0,0,.13)}
+.tournament-rules-list>li::marker{color:#43BEC6;font-weight:950;font-size:13px}
+.tournament-rules-list>li>strong{display:block;color:#8edcff;font-size:13px;letter-spacing:.35px;line-height:1.45}
+.tournament-rules-list>li>p{margin:8px 0 3px;padding:8px 10px;border-left:2px solid #43BEC6;border-radius:0 6px 6px 0;background:rgba(67,190,198,.07);color:#d6e8f1;font-size:12px;line-height:1.6}
+.tournament-rules-list .tournament-rules-subheading{margin:12px 0 4px;padding:6px 9px;border-radius:5px;background:rgba(67,190,198,.1);color:#65d8dc;font-size:12px;font-weight:950;letter-spacing:.7px}
+.tournament-rules-list .tournament-rules-callout{margin:10px 0 2px;padding:10px 12px;border:1px solid rgba(67,190,198,.38);border-radius:7px;background:linear-gradient(100deg,rgba(67,190,198,.12),rgba(20,68,94,.12));color:#bdeff0;font-size:11px;font-weight:750;line-height:1.6}
+.tournament-rules-list ul{margin:7px 0 0;padding-left:19px}
+.tournament-rules-list ul li{padding:3px 0 3px 2px;color:#d0dce4;font-size:12px;line-height:1.58}
+.tournament-rules-list ul li::marker{color:#43BEC6}
+@media(max-width:600px){
+ .tournament-rules-list{padding-left:22px}
+ .tournament-rules-list>li{padding:11px 10px 12px 10px;margin-bottom:8px}
+ .tournament-rules-list>li>strong{font-size:12px}
+ .tournament-rules-list ul li{font-size:11.5px;line-height:1.55}
+ .tournament-rules-list .tournament-rules-subheading{font-size:11px}
+ .tournament-rules-dialog .community-rules-head h2{font-size:17px}
+}
+
 .tournament-rules-note{margin-top:16px;padding:15px;border:1px solid rgba(55,155,255,.6);border-radius:8px;background:rgba(0,90,190,.15);color:#fff;font-size:15px;font-weight:950;letter-spacing:.5px;text-align:center;box-shadow:0 0 12px rgba(0,130,255,.14)}
 .tournament-rules-note span{display:block;margin-top:8px;color:#83c8ff;font-size:12px;text-align:right}
 @media(max-width:600px){
@@ -2321,7 +2343,7 @@ body.has-site-background{background-color:#050505!important;background-image:lin
 </div>
 <div class="community-rules-modal hide" id="tournamentRulesModal" role="dialog" aria-modal="true" aria-labelledby="tournamentRulesTitle">
  <div class="community-rules-dialog tournament-rules-dialog">
-  <div class="community-rules-head"><div><small>BEYFANS X BD</small><h2 id="tournamentRulesTitle">🏆 BEYFANS X TOURNAMENT RULES</h2></div><div class="community-rules-head-actions"><button type="button" id="tournamentRulesEditOpen" class="tournament-rules-edit-button hide" aria-label="Edit tournament rules" title="Edit tournament rules">⚙️</button><button type="button" id="tournamentRulesCopyLink" class="community-rules-copy-link" aria-label="Copy tournament rules link" title="Copy tournament rules link">🔗</button><button type="button" id="tournamentRulesClose" aria-label="Close tournament rules">×</button></div></div>
+  <div class="community-rules-head"><div><small>BEYFANS X BD</small><h2 id="tournamentRulesTitle">🏆 BEYFANS X REPLICA TOURNAMENT RULEBOOK</h2></div><div class="community-rules-head-actions"><button type="button" id="tournamentRulesEditOpen" class="tournament-rules-edit-button hide" aria-label="Edit tournament rules" title="Edit tournament rules">⚙️</button><button type="button" id="tournamentRulesCopyLink" class="community-rules-copy-link" aria-label="Copy tournament rules link" title="Copy tournament rules link">🔗</button><button type="button" id="tournamentRulesClose" aria-label="Close tournament rules">×</button></div></div>
   <ol class="community-rules-list tournament-rules-list" id="tournamentRulesContent">
    <li><strong>ALLOWED BEYBLADES &amp; ACCESSORIES</strong><ul><li>Only Fake/Replica X Beyblades and parts are allowed.</li><li>Real/Original Takara Tomy or Hasbro X Beyblades and parts are NOT ALLOWED.</li><li>Real/Original launchers and accessories are allowed.</li><li>Other Series Beyblades or accessories (MFB, Burst, OG) are NOT ALLOWED.</li></ul></li>
    <li><strong>POINT SYSTEM</strong><ul><li>Burst Finish — 2 Points</li><li>Knockout / Over Finish — 2 Points</li><li>Extreme Finish — 3 Points</li><li>Spin Finish — 1 Point</li><li>Self KO — 1 Point</li></ul></li>
@@ -2340,7 +2362,7 @@ body.has-site-background{background-color:#050505!important;background-image:lin
 <div class="community-rules-modal hide tournament-rules-editor-modal" id="tournamentRulesEditorModal" role="dialog" aria-modal="true" aria-labelledby="tournamentRulesEditorTitle">
  <div class="community-rules-dialog tournament-rules-editor-dialog">
   <div class="community-rules-head"><div><small>MAIN ADMIN ONLY</small><h2 id="tournamentRulesEditorTitle">⚙️ EDIT TOURNAMENT RULES</h2></div><button type="button" id="tournamentRulesEditorClose" aria-label="Close rules editor">×</button></div>
-  <p class="community-rules-intro">Rewrite existing rules, add new sections or remove rules. Use <strong>## Heading</strong> for section titles, <strong>-</strong> for bullet points and <strong>&gt;</strong> for paragraph notes.</p>
+  <p class="community-rules-intro">Rewrite existing rules, add new sections or remove rules. Use <strong>## Heading</strong> for numbered sections, <strong>### Subheading</strong> for sub-sections, <strong>-</strong> for bullet points and <strong>&gt;</strong> for highlighted notes.</p>
   <label for="tournamentRulesEditor">Tournament rules content</label>
   <textarea id="tournamentRulesEditor" rows="20" maxlength="30000" placeholder="Loading current tournament rules…"></textarea>
   <div class="actions"><button type="button" class="primary" id="saveTournamentRules">Save changes</button><button type="button" class="ghost" id="reloadTournamentRules">Reload saved rules</button></div>
@@ -4815,14 +4837,15 @@ function renderTournamentRulesText(source){
   const line=raw.trim();if(!line)return;
   if(line.startsWith('## ')){current={title:line.slice(3).trim(),blocks:[]};sections.push(current);return;}
   if(!current){current={title:'',blocks:[]};sections.push(current);}
+  if(line.startsWith('### ')){current.blocks.push({type:'subheading',text:line.slice(4).trim()});return;}
   if(line.startsWith('- ')){
    const last=current.blocks[current.blocks.length-1];
    if(last?.type==='list')last.items.push(line.slice(2).trim());
    else current.blocks.push({type:'list',items:[line.slice(2).trim()]});
-  }else if(line.startsWith('> '))current.blocks.push({type:'paragraph',text:line.slice(2).trim()});
+  }else if(line.startsWith('> '))current.blocks.push({type:'note',text:line.slice(2).trim()});
   else current.blocks.push({type:'paragraph',text:line});
  });
- list.innerHTML=sections.map(section=>'<li>'+(section.title?'<strong>'+E(section.title)+'</strong>':'')+section.blocks.map(block=>block.type==='list'?'<ul>'+block.items.map(item=>'<li>'+E(item)+'</li>').join('')+'</ul>':'<p>'+E(block.text)+'</p>').join('')+'</li>').join('');
+ list.innerHTML=sections.map(section=>'<li>'+(section.title?'<strong>'+E(section.title)+'</strong>':'')+section.blocks.map(block=>block.type==='list'?'<ul>'+block.items.map(item=>'<li>'+E(item)+'</li>').join('')+'</ul>':block.type==='subheading'?'<h3 class="tournament-rules-subheading">'+E(block.text)+'</h3>':block.type==='note'?'<div class="tournament-rules-callout">'+E(block.text)+'</div>':'<p>'+E(block.text)+'</p>').join('')+'</li>').join('');
 }
 async function loadTournamentRules(){
  const status=document.getElementById('tournamentRulesEditorStatus');
