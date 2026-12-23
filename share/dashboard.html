@@ -1912,6 +1912,7 @@ body.has-site-background{background-color:#050505!important;background-image:lin
 .registration-admin-records-head label{font-size:11px;margin:0 0 4px}
 .registration-admin-records-head select{width:100%;min-width:0}
 .registration-records-caption{font-size:11px;margin:6px 0}
+.registration-total-count{margin:10px 0;padding:9px 11px;border:1px solid var(--border);border-radius:8px;background:#10191f;color:var(--blue);font-size:14px}
 .registration-admin-scroll{max-height:300px;overflow:auto;border:1px solid var(--border);border-radius:9px}
 .registration-records-table{width:100%;min-width:0;border-collapse:collapse;font-size:12px}
 .registration-records-table th,.registration-records-table td{padding:8px 9px;vertical-align:middle}
@@ -3323,7 +3324,7 @@ async function loadRegistrationAdminList(){
  host.innerHTML='<p class="muted">Loading registration records…</p>';
  const {data:rows,error}=await sb.rpc('admin_list_tournament_registrations',{p_tournament_id:tournamentId});
  if(error){host.textContent='Could not load registrations: '+error.message;return;}
- host.innerHTML=(rows||[]).length?'<table class="registration-records-table"><thead><tr><th>Blader</th><th>bKash TrxID</th><th>Registered</th><th>Action</th></tr></thead><tbody>'+(rows||[]).map(r=>'<tr><td><strong>'+E(r.blader_name)+'</strong><small class="registration-real-name">('+E(r.real_name||'—')+')</small></td><td><strong class="registration-trx-value">'+E(r.bkash_trx_id||'—')+'</strong></td><td>'+E(registrationDateTime(r.created_at))+'</td><td><button type="button" class="small danger" data-delete-registration="'+E(r.id)+'" data-registration-name="'+E(r.blader_name)+'">Delete</button></td></tr>').join('')+'</tbody></table>':'<p class="muted">No registrations for this tournament yet.</p>';
+ const totalRegistered=(rows||[]).length;host.innerHTML='<p class="registration-total-count"><strong>Total registered players: '+totalRegistered+'</strong></p>' + (totalRegistered?'<table class="registration-records-table"><thead><tr><th>Blader</th><th>bKash TrxID</th><th>Registered</th><th>Action</th></tr></thead><tbody>'+(rows||[]).map(r=>'<tr><td><strong>'+E(r.blader_name)+'</strong><small class="registration-real-name">('+E(r.real_name||'—')+')</small></td><td><strong class="registration-trx-value">'+E(r.bkash_trx_id||'—')+'</strong></td><td>'+E(registrationDateTime(r.created_at))+'</td><td><button type="button" class="small danger" data-delete-registration="'+E(r.id)+'" data-registration-name="'+E(r.blader_name)+'">Delete</button></td></tr>').join('')+'</tbody></table>':'<p class="muted">No registrations for this tournament yet.</p>');
  host.onclick=async event=>{
   const button=event.target.closest('[data-delete-registration]');
   if(!button)return;
