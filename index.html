@@ -3071,6 +3071,7 @@ function renderTournamentMatchRoundManager(tid,entries,groups,matches){
 function renderTournamentTab(){
  const id=selectedTournamentId,t=data.tournaments.find(x=>x.id===id);if(!t)return;
  const isRiseChampionship=/beyfans\s*x\s*rise/i.test(t.name||'');
+ const isXLegends=/beyfans\s*x\s*legends/i.test(t.name||'');
  document.querySelectorAll('[data-tournament-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tournamentTab===selectedTournamentTab));
  const groups=data.tournament_groups.filter(g=>g.tournament_id===id).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)||a.name.localeCompare(b.name));
  const entries=data.tournament_participants.filter(p=>p.tournament_id===id);
@@ -3108,7 +3109,7 @@ function renderTournamentTab(){
    return '<div class="standings-group-card"><h3>'+E(g.name)+'</h3>'+table(['Rank','Serial','Blader','P','W','L','D','Margin','+/−',...(canReorder?['Tournament adjustments']:[]),'Points'],rows)+'</div>';
   }).join('');
   const best=groups.flatMap(g=>calcGroup(g,groupMatches.filter(m=>m.group_id===g.id))).filter(x=>x.played>0).sort((a,b)=>b.w-a.w||b.winMargin-a.winMargin||b.points-a.points)[0];
-  out='<div class="tournament-standings"><h2>Standings</h2><p class="muted">Ranked by wins, then win margin, then points scored in winning matches only. The +/− column shows overall points difference. Top 3 from each group qualify for the Round of 12. Tap a blader name to open their full record.</p>';
+  out='<div class="tournament-standings"><h2>Standings</h2><p class="muted">Ranked by wins, then win margin, then points scored in winning matches only. The +/− column shows overall points difference. Top '+(isXLegends?'4 from each group qualify for the Round of 16.':'3 from each group qualify for the Round of 12.')+' Tap a blader name to open their full record.</p>';
   if(best)out+='<div class="standings-champion"><span class="champion-cup">♕</span><div><small>TOURNAMENT LEADER</small><h3>'+playerButton(best.id,best.name)+'</h3><p>Best group-stage record — '+best.w+' wins, win margin '+best.winMargin+', winning-match points '+best.points+'</p></div></div>';
   out+='<div class="standings-filter"><button type="button" data-table-group="all" class="'+(selectedTableGroup==='all'?'active':'')+'">All</button>'+groups.map(g=>'<button type="button" data-table-group="'+E(g.id)+'" class="'+(selectedTableGroup===g.id?'active':'')+'">'+E(g.name)+'</button>').join('')+'</div>'+ (groupRows||'<div class="empty">No group match results have been recorded yet.</div>')+'</div>';
  }else{
@@ -3123,6 +3124,23 @@ function renderTournamentTab(){
    out='<h3>Matches</h3><p class="muted">Offline match records entered by tournament admins. Each round can contain editable fixtures with players selected from this tournament’s groups.</p>';
    out+=renderTournamentMatchRoundManager(id,entries,groups,matches);
   }else if(selectedTournamentTab==='bracket'){
+   if(isXLegends){
+    const knockout=matches.filter(m=>!m.group_id&&m.round_name);
+    const winnerOf=m=>Number(m.player1_points)>Number(m.player2_points)?m.player1_id:Number(m.player2_points)>Number(m.player1_points)?m.player2_id:null;
+    const byCode=code=>knockout.find(m=>String(m.notes||'').toLowerCase().includes(code.toLowerCase()));
+    const fixture=(code,seed1,seed2)=>{const m=byCode(code),p1=m?.player1_id,p2=m?.player2_id,w=m?winnerOf(m):null;return '<article class="bx-bracket-match"><div class="bx-match-code">'+code+'</div><div class="bx-tree-slot '+(w===p1?'is-winner':'')+'"><span class="bx-tree-slot-label">'+(p1?playerButton(p1,pName(p1)):E(seed1))+'</span><span class="bx-tree-slot-score">'+(m?E(m.player1_points):'')+'</span></div><div class="bx-tree-slot '+(w===p2?'is-winner':'')+'"><span class="bx-tree-slot-label">'+(p2?playerButton(p2,pName(p2)):E(seed2))+'</span><span class="bx-tree-slot-score">'+(m?E(m.player2_points):'')+'</span></div></article>';};
+    const r16=[['M1','B1','C1'],['M2','D1','A4'],['M3','C2','B3'],['M4','A3','D3'],['M5','A1','C4'],['M6','B2','D4'],['M7','A2','B4'],['M8','D2','C3']];
+    const qf=[['QF1','Winner M1','Winner M2'],['QF2','Winner M3','Winner M4'],['QF3','Winner M5','Winner M6'],['QF4','Winner M7','Winner M8']];
+    const sf=[['SF1','Winner QF1','Winner QF2'],['SF2','Winner QF3','Winner QF4']];
+    out='<div class="bx-bracket-head"><div><h2>BEYFANS X LEGENDS · Knockout Bracket</h2><p class="muted">Top 4 from each group qualify. Winners advance through the fixed bracket below.</p></div></div>'+
+    '<div class="bx-bracket-tree" data-bracket-panel="tree">'+
+    '<section class="bx-bracket-round"><h3>Round of 16</h3>'+r16.map(x=>fixture(...x)).join('')+'</section>'+
+    '<section class="bx-bracket-round"><h3>Quarterfinals</h3>'+qf.map(x=>fixture(...x)).join('')+'</section>'+
+    '<section class="bx-bracket-round"><h3>Semifinals</h3>'+sf.map(x=>fixture(...x)).join('')+'</section>'+
+    '<section class="bx-bracket-round"><h3>3rd Place Match</h3>'+fixture('3P','Loser SF1','Loser SF2')+'</section>'+
+    '<section class="bx-bracket-round"><h3>Final</h3>'+fixture('FINAL','Winner SF1','Winner SF2')+'</section></div>'+
+    '<p class="muted">M1–M8: B1 vs C1 · D1 vs A4 · C2 vs B3 · A3 vs D3 · A1 vs C4 · B2 vs D4 · A2 vs B4 · D2 vs C3.</p>';
+   }else{
    const knockout=matches.filter(m=>!m.is_scheduled&&!m.group_id&&m.round_name&&!/group/i.test(m.round_name));
    const stageOf=name=>{
     const n=(name||'').toLowerCase().replace(/[._-]/g,' ').replace(/\\s+/g,' ').trim();
@@ -3177,6 +3195,7 @@ function renderTournamentTab(){
     const selectedThirdPlayer=thirdPlacePlayerId||'';
     const thirdPlayerOptions='<option value="">Choose an existing Blader (optional)</option>'+entries.map(e=>'<option value="'+E(e.player_id)+'" '+(e.player_id===selectedThirdPlayer?'selected':'')+'>'+E(playerOptionLabel(data.players.find(p=>p.id===e.player_id)||{name:pName(e.player_id)}))+'</option>').join('');
     out+='<section class="bx-third-place"><h3 class="bx-third-place-heading">Third place</h3>'+(((isSuperAdmin||isSinanContentAdmin)&&viewAs==='admin')?'<form class="bx-third-place-editor" data-third-place-form data-tournament-id="'+E(id)+'"><label for="thirdPlacePlayerSelect">Select an existing Blader</label><select id="thirdPlacePlayerSelect" name="third_place_player_id">'+thirdPlayerOptions+'</select><label for="thirdPlaceNameInput">Or enter a name manually</label><div><input id="thirdPlaceNameInput" name="third_place_name" type="text" maxlength="80" placeholder="Enter third-place Blader name" value="'+(selectedThirdPlayer?'':E(thirdPlaceName))+'"><button class="primary" type="submit">Save</button></div></form>':'')+'<div class="bx-third-place-result">'+(thirdWinnerName?'<strong class="bx-third-place-player"><span class="bx-third-place-star" aria-hidden="true">★</span>'+E(thirdWinnerName)+(thirdWinnerRealName?'<small class="bx-third-place-real-name">('+E(thirdWinnerRealName)+')</small>':'')+'</strong>':'<span class="bx-third-place-pending">Third-place Blader</span>')+(thirdWinner?'<strong class="bx-third-place-score">'+E(thirdWinnerScore)+'–'+E(thirdLoserScore)+'</strong>':'')+'</div></section>';
+   }
    }
   }else{
    const rankedBladers=entries.map((e,index)=>({entry:e,index,stats:stats.find(z=>z.id===e.player_id)||{played:0,w:0,l:0,points:0}})).sort((a,b)=>Number(b.stats.points||0)-Number(a.stats.points||0)||Number(b.stats.w||0)-Number(a.stats.w||0)||a.index-b.index);
