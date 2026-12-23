@@ -1374,8 +1374,8 @@ input,select,textarea{max-width:100%;min-width:0}
  .hero-banner-square{min-height:180px}
  .hero-banner-square img{width:100%;height:100%;object-fit:cover}
  .tournament-workspace-head{gap:10px;margin-bottom:12px}
- .tournament-tabs{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;overflow-y:hidden;padding:0 0 9px;margin:0 0 13px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
- .tournament-tabs button{flex:0 0 auto;width:auto;min-width:max-content;min-height:40px;padding:9px 12px;font-size:12px!important}
+ .tournament-tabs{display:flex;flex-wrap:nowrap;width:100%;box-sizing:border-box;gap:5px;overflow:visible;padding:0 0 9px;margin:0 0 13px;}
+ .tournament-tabs button{flex:1 1 0;width:0;min-width:0;max-width:none;box-sizing:border-box;white-space:nowrap;min-height:40px;padding:9px 2px;font-size:clamp(9px,2.7vw,11px)!important}
  .tournament-group-card{padding:10px;margin:9px 0}
  #tournamentTabContent .tournament-group-card>.tournament-blader-chip{width:calc(50% - 10px);margin:3px;padding:8px;vertical-align:top}
  .tournament-round-fixtures{padding:9px;margin:10px 0}
@@ -1458,7 +1458,7 @@ input,select,textarea{max-width:100%;min-width:0}
  #tournamentTabContent .table-scroll table tbody td{grid-template-columns:minmax(0,34%) minmax(0,1fr);font-size:10px;padding:5px 1px}
  #tournamentTabContent .table-scroll table tbody td:before{font-size:9px}
  #tournamentTabContent .table-scroll table tbody td .standing-edit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
- .tournament-tabs button{font-size:10px!important;padding:8px 7px!important}
+ .tournament-tabs button{font-size:10px!important;padding:8px 2px!important}
  .bx-main-match-players{grid-template-columns:minmax(0,1fr) 42px minmax(0,1fr)!important;gap:3px!important}
  .bx-main-match-score{font-size:11px!important}
  .bx-main-match-deck-toggle .bx-match-blade-only{width:20px;height:20px}
