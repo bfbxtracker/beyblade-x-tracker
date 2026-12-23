@@ -2546,7 +2546,7 @@ for(const file of BLADE_PNG_FILES){
 }
 function localBladePng(name){
  const file=BLADE_PNG_BY_KEY.get(bladeImageKey(name));
- return file?'https://bfbxtracker.github.io/beyblade-x-tracker/assets/blades/'+encodeURIComponent(file):'';
+ return file?'./assets/blades/'+encodeURIComponent(file):'';
 }
 
 const BLADE_CATALOG = [
@@ -3618,7 +3618,7 @@ document.addEventListener('click',e=>{['blade','ratchet','bit'].forEach(part=>{c
 function renderMyComboPickers(){['blade','ratchet','bit'].forEach(part=>renderMyPartPicker(part,$('myCombo'+part[0].toUpperCase()+part.slice(1)).value));}
 function myOwnedPlayer(){return data.players.find(p=>p.auth_user_id===session?.user?.id)||null;}
 function readMyDecks(player){try{const v=JSON.parse(player?.decks||'[]');return Array.isArray(v)?v:[];}catch{return [];}}
-function comboBladeImage(combo){if(combo?.is_cx||combo?.cx_enabled)return '';const name=String(combo?.blade||'').trim();if(!name)return '';const key=name.toLowerCase();if(key==='volt'||key==='valkyrie volt')return 'https://bfbxtracker.github.io/beyblade-x-tracker/assets/blades/Valkyrie%20Volt%20Full.png.png';if(key==='might'||key==='emperor might')return 'https://bfbxtracker.github.io/beyblade-x-tracker/assets/blades/Emperor%20Might%20Full.png.png';const local=localBladePng(name);if(local)return local;const blade=BLADE_CATALOG.find(x=>x.name.toLowerCase()===key);const fallback=blade?.image||'';return fallback.startsWith('assets/blades/')?'https://bfbxtracker.github.io/beyblade-x-tracker/'+fallback.replace(/^\.\//,''):fallback;}
+function comboBladeImage(combo){if(combo?.is_cx||combo?.cx_enabled)return '';const name=String(combo?.blade||'').trim();if(!name)return '';const key=name.toLowerCase();if(key==='volt'||key==='valkyrie volt')return './assets/blades/Valkyrie%20Volt%20Full.png.png';if(key==='might'||key==='emperor might')return './assets/blades/Emperor%20Might%20Full.png.png';const local=localBladePng(name);if(local)return local;const blade=BLADE_CATALOG.find(x=>x.name.toLowerCase()===key);const fallback=blade?.image||'';return fallback.startsWith('assets/blades/')?'https://bfbxtracker.github.io/beyblade-x-tracker/'+fallback.replace(/^\.\//,''):fallback;}
 function renderMyDeckCards(player,publicRegistrationDecks=[]){
  const decks=readMyDecks(player),isOwner=!!session?.user?.id&&player?.auth_user_id===session.user.id,visibleDecks=isOwner?decks:decks.filter(d=>d.visible!==false),registrationDecks=(isOwner?myRegistrationDecks:publicRegistrationDecks).filter(d=>d.deck?.length===3);
  if(!visibleDecks.length&&!registrationDecks.length)return decks.length&&!isOwner?'<div class="empty">This Blader won\'t let you Peekey Peekey their Decky Decky. 😁</div>':'<div class="empty">No Decks created yet.</div>';
