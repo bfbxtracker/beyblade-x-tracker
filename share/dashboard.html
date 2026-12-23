@@ -3290,6 +3290,7 @@ function renderPublicDashboard(summary){
  $('topPlayers').innerHTML=latestTournament?'<p class="public-top-caption">Most recent tournament: <strong>'+E(latestTournament.name||'Tournament')+'</strong> · Top 10 ranked by wins, win margin and winning-match points</p>'+(leaders.length?'<div class="public-top-players">'+leaders.map((p,i)=>'<div class="public-top-player"><span class="public-rank">'+(i+1)+'</span><strong>'+E(p.name||'Blader')+'</strong><span class="public-wins">'+Number(p.w||0)+' wins <span class="public-margin">· +'+Number(p.winMargin||0)+' margin</span> <b class="public-points">· '+Number(p.points||0)+' pts</b></span></div>').join('')+'</div>':'<div class="empty">No completed match results for the most recent tournament yet.</div>'):'<div class="empty">No tournaments have been recorded yet.</div>';
  $('recentMatches').innerHTML='';
 }
+window.setInterval(()=>{if(isAdmin&&currentView==='tournaments'&&selectedTournamentId)syncTournamentDeckVisibility();},30000);
 async function syncTournamentDeckVisibility(){
  const control=$('tournamentRegisteredDeckControl'),toggle=document.querySelector('[data-tournament-deck-visibility-switch]');
  const tid=selectedTournamentId;
