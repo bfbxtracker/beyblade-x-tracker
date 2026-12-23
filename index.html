@@ -2430,7 +2430,7 @@ body.has-site-background{background-color:#050505!important;background-image:lin
   </form><p id="myComboMessage" class="muted"></p><div id="myProfileCombos"></div>
  </div>
 </section>
-<section id="matches" class="view hide"><div class="panel"><div class="section-heading"><h2>Match History</h2><label class="bx-deck-visibility-control hide" data-deck-visibility-control>Deck images <input type="checkbox" data-deck-visibility-switch aria-label="Show deck images"></label></div><div id="matchesTable"></div></div></section>
+<section id="matches" class="view hide"><div class="panel"><div class="section-heading"><h2>Match History</h2><label class="bx-deck-visibility-control hide" data-deck-visibility-control>Deck images <input type="checkbox" data-deck-visibility-switch aria-label="Show deck images"></label><label id="tournamentRegisteredDeckControl" class="bx-deck-visibility-control hide" style="margin-left:auto;color:#7DC8F7">Registered decks <input type="checkbox" data-tournament-deck-visibility-switch aria-label="Show registered tournament decks"></label></div><div id="matchesTable"></div></div></section>
 <section id="tournaments" class="view hide">
  <div id="tournamentDirectory">
   <div class="tournament-page-heading"><div class="hero-kicker">BEYBLADE X</div><h2>Tournaments</h2><p><span class="accent-line"></span><strong>Watch</strong><span id="tournamentCount">0 tournaments</span></p></div>
@@ -2531,6 +2531,7 @@ let publicTournamentStandings=[],publicTournamentList=[],selectedPublicTournamen
 let publicYearlyStandings=[],currentYearlyStandings=[],selectedPublicRankingMode='yearly',selectedPublicRankingYear=new Date().getFullYear();
 let session=null,isAdmin=false,isSuperAdmin=false,isViewer=false,isSinanContentAdmin=false,currentView='overview',busy=false,publicSummary=null,viewAs='admin',deckImagesVisible=false;
 let profileReturnState=null;
+let tournamentDeckVisibility={tournamentId:null,started:false,visible:false,startAt:null,loading:false};
 const keys=['players','combos','tournaments','matches','scoring'];
 // BeybladeHub blade catalogue (names and image asset codes from its public Blade database).
 
@@ -2849,6 +2850,7 @@ function openTournamentWorkspace(id){
  $('selectedTournamentName').textContent=t.name;
  $('selectedTournamentMeta').textContent=[t.format,displayDate(t.tournament_date),t.location].filter(v=>v&&String(v).trim().toLowerCase()!=='other').join(' · ');
  renderTournamentTab();
+ syncTournamentDeckVisibility();
  if(currentView!=='tournaments')setView('tournaments');else saveNavigationState();
 }
 
@@ -3285,6 +3287,35 @@ function renderPublicDashboard(summary){
  $('topPlayers').innerHTML=latestTournament?'<p class="public-top-caption">Most recent tournament: <strong>'+E(latestTournament.name||'Tournament')+'</strong> · Top 10 ranked by wins, win margin and winning-match points</p>'+(leaders.length?'<div class="public-top-players">'+leaders.map((p,i)=>'<div class="public-top-player"><span class="public-rank">'+(i+1)+'</span><strong>'+E(p.name||'Blader')+'</strong><span class="public-wins">'+Number(p.w||0)+' wins <span class="public-margin">· +'+Number(p.winMargin||0)+' margin</span> <b class="public-points">· '+Number(p.points||0)+' pts</b></span></div>').join('')+'</div>':'<div class="empty">No completed match results for the most recent tournament yet.</div>'):'<div class="empty">No tournaments have been recorded yet.</div>';
  $('recentMatches').innerHTML='';
 }
+async function syncTournamentDeckVisibility(){
+ const control=$('tournamentRegisteredDeckControl'),toggle=document.querySelector('[data-tournament-deck-visibility-switch]');
+ const tid=selectedTournamentId;
+ if(!control||!toggle)return;
+ if(!isAdmin||!tid){control.classList.add('hide');return;}
+ try{
+  const {data,error}=await sb.rpc('get_tournament_deck_visibility',{p_tournament_id:tid});
+  if(error)throw error;
+  tournamentDeckVisibility={tournamentId:tid,started:!!data?.started,visible:!!data?.visible,startAt:data?.start_at||null,loading:false};
+  control.classList.toggle('hide',!tournamentDeckVisibility.started);
+  toggle.checked=tournamentDeckVisibility.visible;toggle.disabled=false;
+ }catch(err){control.classList.add('hide');console.error('Tournament deck visibility could not be loaded:',err);}
+}
+document.addEventListener('change',async e=>{
+ const toggle=e.target.closest('[data-tournament-deck-visibility-switch]');
+ if(!toggle)return;
+ const tid=selectedTournamentId,desired=toggle.checked;
+ toggle.disabled=true;
+ try{
+  const {data,error}=await sb.rpc('set_tournament_deck_visibility',{p_tournament_id:tid,p_visible:desired});
+  if(error)throw error;
+  tournamentDeckVisibility={tournamentId:tid,started:!!data?.started,visible:!!data?.visible,startAt:data?.start_at||null,loading:false};
+  toggle.checked=tournamentDeckVisibility.visible;
+  await loadAll();
+  if(selectedTournamentId===tid)renderTournamentTab();
+  banner(tournamentDeckVisibility.visible?'Registered tournament decks are now visible to everyone.':'Registered tournament decks are now hidden from everyone except admins.','success');
+ }catch(err){toggle.checked=!desired;banner('Could not change registered deck visibility: '+err.message,'error');}
+ finally{toggle.disabled=false;}
+});
 function syncDeckVisibilityControls(){
  document.body.classList.toggle('bx-hide-match-decks',!deckImagesVisible);
  document.querySelectorAll('[data-deck-visibility-control]').forEach(el=>el.classList.toggle('hide',!isAdmin));
@@ -3582,6 +3613,12 @@ async function loadAll(showMessage=false){
   if(extraResults[1].error)throw new Error('Tournament participants: '+extraResults[1].error.message+' — run the tournament manager SQL migration.');
   if(extraResults[2].error)throw new Error('Tournament match rounds: '+extraResults[2].error.message+' — run the match-round manager SQL migration.');
   data.tournament_groups=extraResults[0].data||[];data.tournament_participants=extraResults[1].data||[];data.tournament_match_rounds=extraResults[2].data||[];
+  if(isAdmin){
+   const {data:adminDecks,error:adminDeckError}=await sb.rpc('get_all_tournament_admin_decks');
+   if(adminDeckError)throw new Error('Tournament registered decks: '+adminDeckError.message);
+   const byId=new Map((Array.isArray(adminDecks)?adminDecks:[]).map(x=>[x.participant_id,x.deck||[]]));
+   data.tournament_participants=data.tournament_participants.map(x=>({...x,deck:byId.has(x.id)?byId.get(x.id):(x.deck||[])}));
+  }
   if(session&&(isViewer||isAdmin))await loadMyRegistrationDecks();else myRegistrationDecks=[];
   data.players.sort((a,b)=>a.name.localeCompare(b.name));data.combos.sort((a,b)=>a.name.localeCompare(b.name));data.tournaments.sort((a,b)=>(b.tournament_date||'').localeCompare(a.tournament_date||''));data.matches.sort((a,b)=>(a.created_at||'').localeCompare(b.created_at||''));
   render();renderRegistrationPage();if(isAdmin)populateRegistrationAdmin();
