@@ -3140,8 +3140,8 @@ function renderTournamentTab(){
     '<section class="bx-bracket-round"><h3>Round of 16</h3>'+r16.map(x=>fixture(...x)).join('')+'</section>'+
     '<section class="bx-bracket-round"><h3>Quarterfinals</h3>'+qf.map(x=>fixture(...x)).join('')+'</section>'+
     '<section class="bx-bracket-round"><h3>Semifinals</h3>'+sf.map(x=>fixture(...x)).join('')+'</section>'+
-    '<section class="bx-bracket-round"><h3>3rd Place Match</h3>'+fixture('3P','Loser SF1','Loser SF2')+'</section>'+
-    '<section class="bx-bracket-round"><h3>Final</h3>'+fixture('FINAL','Winner SF1','Winner SF2')+'</section></div>'+
+    '<section class="bx-bracket-round"><h3>Final</h3>'+fixture('FINAL','Winner SF1','Winner SF2')+'</section>'+
+    '<section class="bx-bracket-round" style="grid-column:4;grid-row:2"><h3>3rd Place Match</h3>'+fixture('3P','Loser SF1','Loser SF2')+'</section></div>'+
     '<p class="muted">M1–M8: B1 vs C1 · D1 vs A4 · C2 vs B3 · A3 vs D3 · A1 vs C4 · B2 vs D4 · A2 vs B4 · D2 vs C3.</p>';
    }else{
    const knockout=matches.filter(m=>!m.is_scheduled&&!m.group_id&&m.round_name&&!/group/i.test(m.round_name));
