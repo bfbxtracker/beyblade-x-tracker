@@ -336,7 +336,7 @@ tr,td,th{border-color:#26394A!important}
 .tournament-group-card{position:relative}
 .tournament-group-card>.tournament-blader-chip{position:relative}
 .group-deck-popover.group-deck-popover-up{order:-1;margin:2px 0 6px}
-.group-deck-popover strong{color:#7DC8F7}
+.group-deck-popover.group-deck-popover-fixed{position:fixed!important;z-index:99999!important;display:block!important;flex:none!important;width:auto;min-width:0;max-width:calc(100vw - 20px)!important;margin:0!important;box-sizing:border-box;}\n.group-deck-popover strong{color:#7DC8F7}
 .tournament-group-card>.tournament-blader-chip{position:relative}
 @media(max-width:560px){
  #tournamentTabContent .tournament-group-card>.tournament-blader-chip{padding:6px 5px;gap:5px}
@@ -2703,11 +2703,20 @@ document.addEventListener('click',e=>{
  let parts=[];try{parts=JSON.parse(toggle.dataset.groupDeck||'[]');}catch{}
  if(!parts.length)return;
  const popup=document.createElement('div');
- popup.className='group-deck-popover';
+ popup.className='group-deck-popover group-deck-popover-fixed';
  const playerRows=[...row.parentElement.querySelectorAll(':scope > .tournament-blader-chip')];
- if(playerRows[playerRows.length-1]===row)popup.classList.add('group-deck-popover-up');
+ const isLastPlayer=playerRows[playerRows.length-1]===row;
  popup.innerHTML=parts.map((part,i)=>{if(isCxDeckPart(part)){const c=cxDeckFields(part),lines=[c.lockChip&&'Lock Chip: '+c.lockChip,c.mainBlade&&'Main Blade: '+c.mainBlade,c.overBlade&&'Over Blade: '+c.overBlade,c.metalBlade&&'Metal Blade: '+c.metalBlade,c.assistBlade&&'Assist Blade: '+c.assistBlade,c.ratchet&&'Ratchet: '+c.ratchet,c.bit&&'Bit: '+c.bit].filter(Boolean);return '<div class="group-deck-combo group-deck-cx-combo"><strong>Combo '+(i+1)+': CX Bey</strong><div class="group-deck-cx-lines">'+lines.map(line=>'<span>'+E(line)+'</span>').join('')+'</div></div>';}return '<div class="group-deck-combo"><strong>Combo '+(i+1)+':</strong> '+E(tournamentDeckComboName(part))+'</div>';}).join('');
- row.appendChild(popup);
+ document.body.appendChild(popup);
+ const anchor=toggle.getBoundingClientRect(),vw=document.documentElement.clientWidth,vh=document.documentElement.clientHeight;
+ const width=Math.min(Math.max(anchor.width,250),Math.max(220,vw-20));
+ popup.style.width=width+'px';popup.style.maxWidth=(vw-20)+'px';
+ const height=popup.getBoundingClientRect().height;
+ const left=Math.max(10,Math.min(anchor.left,vw-width-10));
+ let top=isLastPlayer?anchor.top-height-8:anchor.bottom+8;
+ if(top<10)top=Math.min(vh-height-10,anchor.bottom+8);
+ if(top+height>vh-10)top=Math.max(10,anchor.top-height-8);
+ popup.style.left=left+'px';popup.style.top=top+'px';
  window.setTimeout(()=>{if(popup.isConnected)popup.remove();},6000);
 });
 function renderMainMatchDeck(deck){
