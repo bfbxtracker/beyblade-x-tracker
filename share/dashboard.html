@@ -2662,12 +2662,19 @@ function readKnockoutDeck(fd,side){
  return parts;
 }
 function isCxDeckPart(part){return !!(part&&(part.is_cx===true||part.cx_enabled===true||part.lockChip||part.lock_chip||part.metalBlade||part.metal_blade||part.overBlade||part.over_blade||part.mainBlade||part.main_blade));}
+function tournamentDeckComboName(part){
+ if(isCxDeckPart(part)){
+  const values=[part.lockChip||part.lock_chip,part.mainBlade||part.main_blade,part.overBlade||part.over_blade,part.metalBlade||part.metal_blade,part.assistBlade||part.assist_blade,part.ratchet,part.bit].filter(Boolean);
+  return 'CX Bey: '+values.join(' · ');
+ }
+ return [part.blade,part.ratchet,part.bit].filter(Boolean).join(' · ');
+}
 function renderKnockoutDeck(deck,groupInteractive=false){
  let parts=[];try{parts=Array.isArray(deck)?deck:JSON.parse(deck||'[]');}catch{}
  if(!parts.length)return '';
  const images=parts.slice(0,3).map(part=>isCxDeckPart(part)?'<span class="bx-match-blade-only bx-match-cx">'+cxDisplay({...part,lockChip:part.lockChip||part.lock_chip,metalBlade:part.metalBlade||part.metal_blade,overBlade:part.overBlade||part.over_blade,mainBlade:part.mainBlade||part.main_blade,assistBlade:part.assistBlade||part.assist_blade},false)+'</span>':(()=>{const blade=BLADE_CATALOG.find(x=>x.name.toLowerCase()===String(part.blade||'').toLowerCase());return '<span class="bx-match-blade-only">'+(blade?.image?'<img loading="lazy" decoding="async" src="'+E(blade.image)+'" alt="'+E(part.blade||'')+'">':'<span class="bx-match-blade-fallback"></span>')+'</span>';})()).join('');
  if(groupInteractive)return '<button type="button" class="group-deck-toggle" data-group-deck-toggle data-group-deck="'+E(JSON.stringify(parts.slice(0,3)))+'" aria-label="Show deck combo details">'+images+'</button>';
- return '<div class="bx-match-deck bx-match-deck-blades" aria-label="Three Beyblade deck">'+images+'</div><small class="bx-match-deck-names">'+parts.slice(0,3).map(part=>E([part.blade,part.ratchet,part.bit].filter(Boolean).join(' · '))).join(' | ')+'</small>';
+ return '<div class="bx-match-deck bx-match-deck-blades" aria-label="Three Beyblade deck">'+images+'</div><small class="bx-match-deck-names">'+parts.slice(0,3).map(part=>E(tournamentDeckComboName(part))).join(' | ')+'</small>';
 }
 document.addEventListener('click',e=>{
  const toggle=e.target.closest('[data-group-deck-toggle]');
@@ -2681,7 +2688,7 @@ document.addEventListener('click',e=>{
  if(!parts.length)return;
  const popup=document.createElement('div');
  popup.className='group-deck-popover';
- popup.innerHTML=parts.map((part,i)=>'<div><strong>Combo '+(i+1)+':</strong> '+[part.blade,part.ratchet,part.bit].filter(Boolean).map(E).join(' · ')+'</div>').join('');
+ popup.innerHTML=parts.map((part,i)=>'<div><strong>Combo '+(i+1)+':</strong> '+E(tournamentDeckComboName(part))+'</div>').join('');
  row.appendChild(popup);
  window.setTimeout(()=>{if(popup.isConnected)popup.remove();},6000);
 });
