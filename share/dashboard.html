@@ -3181,7 +3181,7 @@ function renderTournamentTab(){
     const winnerOf=m=>Number(m.player1_points)>Number(m.player2_points)?m.player1_id:Number(m.player2_points)>Number(m.player1_points)?m.player2_id:null;
     const byCode=code=>knockout.find(m=>String(m.notes||'').toLowerCase().includes(code.toLowerCase()));
     const fixture=(code,seed1,seed2)=>{const m=byCode(code),p1=m?.player1_id,p2=m?.player2_id,w=m?winnerOf(m):null;return '<article class="bx-bracket-match"><div class="bx-match-code">'+code+'</div><div class="bx-tree-slot '+(w===p1?'is-winner':'')+'"><span class="bx-tree-slot-label">'+(p1?playerButton(p1,pName(p1)):E(seed1))+'</span><span class="bx-tree-slot-score">'+(m?E(m.player1_points):'')+'</span></div><div class="bx-tree-slot '+(w===p2?'is-winner':'')+'"><span class="bx-tree-slot-label">'+(p2?playerButton(p2,pName(p2)):E(seed2))+'</span><span class="bx-tree-slot-score">'+(m?E(m.player2_points):'')+'</span></div></article>';};
-    const r16=[['M1','B1','C1'],['M2','D1','A4'],['M3','C2','B3'],['M4','A3','D3'],['M5','A1','C4'],['M6','B2','D4'],['M7','A2','B4'],['M8','D2','C3']];
+    const r16=[['M1','B1','C2'],['M2','D1','A4'],['M3','C1','B2'],['M4','C3','D2'],['M5','A1','C4'],['M6','A3','D4'],['M7','A2','B4'],['M8','D3','B3']];
     const qf=[['QF1','Winner M1','Winner M2'],['QF2','Winner M3','Winner M4'],['QF3','Winner M5','Winner M6'],['QF4','Winner M7','Winner M8']];
     const sf=[['SF1','Winner QF1','Winner QF2'],['SF2','Winner QF3','Winner QF4']];
     out='<div class="bx-bracket-head"><div><h2>BEYFANS X LEGENDS · Knockout Bracket</h2><p class="muted">Top 4 from each group qualify. Winners advance through the fixed bracket below.</p></div></div>'+
@@ -3191,7 +3191,7 @@ function renderTournamentTab(){
     '<section class="bx-bracket-round"><h3>Semifinals</h3>'+sf.map(x=>fixture(...x)).join('')+'</section>'+
     '<section class="bx-bracket-round"><h3>3rd Place Match</h3>'+fixture('3P','Loser SF1','Loser SF2')+'</section>'+
     '<section class="bx-bracket-round"><h3>Final</h3>'+fixture('FINAL','Winner SF1','Winner SF2')+'</section></div>'+
-    '<p class="muted">M1–M8: B1 vs C1 · D1 vs A4 · C2 vs B3 · A3 vs D3 · A1 vs C4 · B2 vs D4 · A2 vs B4 · D2 vs C3.</p>';
+    '<p class="muted">M1: B1 vs C2 · M2: D1 vs A4 · M3: C1 vs B2 · M4: C3 vs D2 · M5: A1 vs C4 · M6: A3 vs D4 · M7: A2 vs B4 · M8: D3 vs B3.</p>';
    }else{
    const knockout=matches.filter(m=>!m.is_scheduled&&!m.group_id&&m.round_name&&!/group/i.test(m.round_name));
    const stageOf=name=>{
