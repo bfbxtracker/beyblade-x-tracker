@@ -3740,13 +3740,18 @@ function renderProfileTournamentDeckPicker(slot,part,selected=''){
  $(id+'Count').textContent=items.length+(part==='ratchet'?1:0)+' '+cap+'s shown';
  $(id+'Options').innerHTML=none+items.map(x=>{const value=part==='bit'?x.code:x.name,title=part==='bit'?x.code+' — '+x.name:x.name,sub=part==='blade'?x.series:cap;return '<button type="button" class="blade-option '+(value===selected?'active':'')+'" data-profile-tournament-deck-value="'+E(value)+'" data-slot="'+slot+'" data-part="'+part+'"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="'+E(x.image)+'" alt="'+E(title)+'"><span><strong>'+E(title)+'</strong><small>'+E(sub)+'</small></span></button>';}).join('')||none||'<div class="empty">No matching '+cap+'s.</div>';
 }
+function isTournamentDeckCreationOpen(settings){
+ if(!settings?.event_date||!settings?.event_start_time||settings.is_ended)return false;
+ const start=new Date(settings.event_date+'T'+String(settings.event_start_time).slice(0,8)+'+06:00');
+ return Number.isFinite(start.getTime())&&Date.now()<start.getTime();
+}
 function renderProfileTournamentDeckBuilder(player){
  const s=activeRegistrationSettings,p=myOwnedPlayer();
  if(!player||!p||player.id!==p.id||!s?.tournament_id)return '';
- const item=myRegistrationDecks.find(d=>d.tournament_id===s.tournament_id),deck=item?.deck?.length===3?item.deck:[{},{},{}],editable=!!s.is_open&&!s.is_ended;
- if(!s.is_registered&&!item?.is_registered&&!editable)return '';
- const instructions='Your tournament deck is private. You can create or edit it while registration is open. Closing registration will lock the deck but will not make it public; admins control public deck visibility from the tournament tab.';
- if(!editable)return '<div class="profile-tournament-deck-builder"><h4>Tournament Deck</h4><p class="profile-tournament-deck-instructions">'+E(instructions)+'</p><div class="profile-tournament-deck-locked">Registration has closed. Your tournament deck is locked and remains hidden from players and public viewers until an admin turns on deck visibility.</div></div>';
+ const item=myRegistrationDecks.find(d=>d.tournament_id===s.tournament_id),deck=item?.deck?.length===3?item.deck:[{},{},{}],editable=isTournamentDeckCreationOpen(s);
+ if(!s.is_registered&&!item?.is_registered)return '';
+ const instructions='Your tournament deck is private. Registered players can create or edit their tournament deck until the tournament starts. Closing registration does not reveal or lock decks; admins control public deck visibility separately from the tournament tab.';
+ if(!editable)return '<div class="profile-tournament-deck-builder"><h4>Tournament Deck</h4><p class="profile-tournament-deck-instructions">'+E(instructions)+'</p><div class="profile-tournament-deck-locked">The tournament has started. Your tournament deck is now locked. It remains hidden from players and public viewers unless an admin turns on deck visibility.</div></div>';
  return '<div class="profile-tournament-deck-builder"><h4>'+(item?'Edit Tournament Deck':'Create Tournament Deck')+'</h4><p class="profile-tournament-deck-instructions">'+E(instructions)+'</p><div class="profile-tournament-deck-grid">'+[1,2,3].map((slot,i)=>'<div class="profile-tournament-deck-slot"><strong>Combo '+slot+'</strong>'+['blade','ratchet','bit'].map(part=>profileTournamentDeckPickerMarkup(slot,part,deck[i]?.[part]||'')).join('')+cxMarkup('profileTournamentDeck',slot,deck[i]||{})+'</div>').join('')+'</div><div class="profile-tournament-deck-save"><button type="button" class="primary" id="profileTournamentDeckSave">'+(item?'Update Tournament Deck':'Save Tournament Deck')+'</button><span class="profile-tournament-deck-message" id="profileTournamentDeckMessage" aria-live="polite"></span></div></div>';
 }
 document.addEventListener('input',e=>{
