@@ -2661,18 +2661,23 @@ function readKnockoutDeck(fd,side){
  if(parts.some(x=>!x.blade||!x.bit))throw new Error('Complete all three Blade and Bit selections for Blader '+side+'. Ratchets are optional.');
  return parts;
 }
-function isCxDeckPart(part){return !!(part&&(part.is_cx===true||part.cx_enabled===true||part.lockChip||part.lock_chip||part.metalBlade||part.metal_blade||part.overBlade||part.over_blade||part.mainBlade||part.main_blade));}
+function cxDeckFields(part){
+ const nested=part?.cx_parts||part?.cxParts||part?.cx||part?.cx_bey||{};
+ const get=(...keys)=>{for(const source of [part||{},nested||{}])for(const key of keys){const value=source[key];if(value!==undefined&&value!==null&&String(value).trim()!=='')return String(value).trim();}return '';};
+ return {lockChip:get('lockChip','lock_chip','cx_lock_chip'),mainBlade:get('mainBlade','main_blade','cx_main_blade'),overBlade:get('overBlade','over_blade','cx_over_blade'),metalBlade:get('metalBlade','metal_blade','cx_metal_blade'),assistBlade:get('assistBlade','assist_blade','cx_assist_blade'),ratchet:get('ratchet','cx_ratchet'),bit:get('bit','cx_bit')};
+}
+function isCxDeckPart(part){const fields=cxDeckFields(part);return !!(part&&(part.is_cx===true||part.cx_enabled===true||String(part.blade||'').trim().toLowerCase()==='cx bey'||fields.lockChip||fields.mainBlade||fields.overBlade||fields.metalBlade));}
 function tournamentDeckComboName(part){
  if(isCxDeckPart(part)){
-  const values=[part.lockChip||part.lock_chip,part.mainBlade||part.main_blade,part.overBlade||part.over_blade,part.metalBlade||part.metal_blade,part.assistBlade||part.assist_blade,part.ratchet,part.bit].filter(Boolean);
-  return 'CX Bey: '+values.join(' · ');
+  const c=cxDeckFields(part),values=[c.lockChip&&'Lock Chip: '+c.lockChip,c.mainBlade&&'Main Blade: '+c.mainBlade,c.overBlade&&'Over Blade: '+c.overBlade,c.metalBlade&&'Metal Blade: '+c.metalBlade,c.assistBlade&&'Assist Blade: '+c.assistBlade,c.ratchet&&'Ratchet: '+c.ratchet,c.bit&&'Bit: '+c.bit].filter(Boolean);
+  return 'CX Bey — '+(values.join(' · ')||'Parts not included in saved deck data');
  }
  return [part.blade,part.ratchet,part.bit].filter(Boolean).join(' · ');
 }
 function renderKnockoutDeck(deck,groupInteractive=false){
  let parts=[];try{parts=Array.isArray(deck)?deck:JSON.parse(deck||'[]');}catch{}
  if(!parts.length)return '';
- const images=parts.slice(0,3).map(part=>isCxDeckPart(part)?'<span class="bx-match-blade-only bx-match-cx">'+cxDisplay({...part,lockChip:part.lockChip||part.lock_chip,metalBlade:part.metalBlade||part.metal_blade,overBlade:part.overBlade||part.over_blade,mainBlade:part.mainBlade||part.main_blade,assistBlade:part.assistBlade||part.assist_blade},false)+'</span>':(()=>{const blade=BLADE_CATALOG.find(x=>x.name.toLowerCase()===String(part.blade||'').toLowerCase());return '<span class="bx-match-blade-only">'+(blade?.image?'<img loading="lazy" decoding="async" src="'+E(blade.image)+'" alt="'+E(part.blade||'')+'">':'<span class="bx-match-blade-fallback"></span>')+'</span>';})()).join('');
+ const images=parts.slice(0,3).map(part=>isCxDeckPart(part)?'<span class="bx-match-blade-only bx-match-cx">'+cxDisplay({...part,...cxDeckFields(part)},false)+'</span>':(()=>{const blade=BLADE_CATALOG.find(x=>x.name.toLowerCase()===String(part.blade||'').toLowerCase());return '<span class="bx-match-blade-only">'+(blade?.image?'<img loading="lazy" decoding="async" src="'+E(blade.image)+'" alt="'+E(part.blade||'')+'">':'<span class="bx-match-blade-fallback"></span>')+'</span>';})()).join('');
  if(groupInteractive)return '<button type="button" class="group-deck-toggle" data-group-deck-toggle data-group-deck="'+E(JSON.stringify(parts.slice(0,3)))+'" aria-label="Show deck combo details">'+images+'</button>';
  return '<div class="bx-match-deck bx-match-deck-blades" aria-label="Three Beyblade deck">'+images+'</div><small class="bx-match-deck-names">'+parts.slice(0,3).map(part=>E(tournamentDeckComboName(part))).join(' | ')+'</small>';
 }
@@ -2696,8 +2701,8 @@ function renderMainMatchDeck(deck){
  if(!deckImagesVisible)return '';
  let parts=[];try{parts=Array.isArray(deck)?deck:JSON.parse(deck||'[]');}catch{}
  if(!parts.length)return '';
- const images=parts.slice(0,3).map(part=>isCxDeckPart(part)?'<span class="bx-match-blade-only bx-match-cx">'+cxDisplay({...part,lockChip:part.lockChip||part.lock_chip,metalBlade:part.metalBlade||part.metal_blade,overBlade:part.overBlade||part.over_blade,mainBlade:part.mainBlade||part.main_blade,assistBlade:part.assistBlade||part.assist_blade},false)+'</span>':(()=>{const blade=BLADE_CATALOG.find(x=>x.name.toLowerCase()===String(part.blade||'').toLowerCase());return '<span class="bx-match-blade-only">'+(blade?.image?'<img loading="lazy" decoding="async" src="'+E(blade.image)+'" alt="'+E(part.blade||'')+'">':'<span class="bx-match-blade-fallback"></span>')+'</span>';})()).join('');
- const details=parts.slice(0,3).map((part,i)=>'<div><strong>Combo '+(i+1)+':</strong> '+E([part.blade,part.ratchet,part.bit].filter(Boolean).join(' · '))+'</div>').join('');
+ const images=parts.slice(0,3).map(part=>isCxDeckPart(part)?'<span class="bx-match-blade-only bx-match-cx">'+cxDisplay({...part,...cxDeckFields(part)},false)+'</span>':(()=>{const blade=BLADE_CATALOG.find(x=>x.name.toLowerCase()===String(part.blade||'').toLowerCase());return '<span class="bx-match-blade-only">'+(blade?.image?'<img loading="lazy" decoding="async" src="'+E(blade.image)+'" alt="'+E(part.blade||'')+'">':'<span class="bx-match-blade-fallback"></span>')+'</span>';})()).join('');
+ const details=parts.slice(0,3).map((part,i)=>'<div><strong>Combo '+(i+1)+':</strong> '+E(tournamentDeckComboName(part))+'</div>').join('');
  return '<span class="bx-main-match-deck-toggle" data-main-match-deck-toggle tabindex="0" role="button" aria-label="Click blade images to view deck details for 6 seconds" title="Click to view deck details for 6 seconds"><span class="bx-match-deck bx-match-deck-blades">'+images+'</span><span class="bx-main-match-deck-details" data-main-match-deck-details aria-hidden="true">'+details+'</span></span>';
 }
 function tName(id){return data.tournaments.find(t=>t.id===id)?.name||'Friendly / Other';}
@@ -3036,7 +3041,7 @@ function renderTournamentMatchRoundManager(tid,entries,groups,matches){
  const eligible=entries.filter(e=>e.group_id&&groups.some(g=>g.id===e.group_id));
  const participantFor=pid=>entries.find(e=>e.player_id===pid);
  const deckFor=pid=>{const e=participantFor(pid);return Array.isArray(e?.deck)?e.deck:[];};
- const deckPreview=deck=>{const parts=Array.isArray(deck)?deck:[];if(!parts.length)return '<small class="muted">No tournament deck assigned</small>';const rendered=renderKnockoutDeck(parts);if(!rendered)return '<small class="muted">Deck images hidden</small>';const details=parts.slice(0,3).map((part,i)=>'<div><strong>Combo '+(i+1)+':</strong> '+E([part.blade,part.ratchet,part.bit].filter(Boolean).join(' · '))+'</div>').join('');return '<div class="bx-round-deck-toggle" data-round-deck-toggle tabindex="0" role="button" aria-label="Show deck details for 6 seconds" title="Click deck images to view details for 6 seconds">'+rendered+'<div class="bx-round-deck-details" data-round-deck-details aria-hidden="true">'+details+'</div></div>';};
+ const deckPreview=deck=>{const parts=Array.isArray(deck)?deck:[];if(!parts.length)return '<small class="muted">No tournament deck assigned</small>';const rendered=renderKnockoutDeck(parts);if(!rendered)return '<small class="muted">Deck images hidden</small>';const details=parts.slice(0,3).map((part,i)=>'<div><strong>Combo '+(i+1)+':</strong> '+E(tournamentDeckComboName(part))+'</div>').join('');return '<div class="bx-round-deck-toggle" data-round-deck-toggle tabindex="0" role="button" aria-label="Show deck details for 6 seconds" title="Click deck images to view details for 6 seconds">'+rendered+'<div class="bx-round-deck-details" data-round-deck-details aria-hidden="true">'+details+'</div></div>';};
  const playerOptions=selected=>'<option value="">Choose a Blader</option>'+eligible.map(e=>{const player=data.players.find(p=>p.id===e.player_id),bladerName=pName(e.player_id),realName=String(player?.viewer_name||'').trim(),groupName=groups.find(g=>g.id===e.group_id)?.name||'Group';return '<option value="'+E(e.player_id)+'" '+(e.player_id===selected?'selected':'')+'>'+E(playerOptionLabel(player||{name:bladerName}))+' · '+E(groupName)+'</option>';}).join('');
  const renderEditor=(round,m)=>{
   const editing=!!m,player1=m?.player1_id||'',player2=m?.player2_id||'';
@@ -3171,7 +3176,7 @@ function renderTournamentTab(){
     const stages=[{id:'r12',label:openingRoundLabel},{id:'quarter',label:'Super 8 · Quarter-finals'},{id:'semi',label:'Semi-finals'},{id:'final',label:'Grand Final'}];
    const winnerOf=m=>Number(m.player1_points)>Number(m.player2_points)?m.player1_id:Number(m.player2_points)>Number(m.player1_points)?m.player2_id:null;
    const loserOf=m=>{const w=winnerOf(m);return w===m.player1_id?m.player2_id:w===m.player2_id?m.player1_id:null;};
-   const renderBracketDeck=deck=>{let parts=[];try{parts=Array.isArray(deck)?deck:JSON.parse(deck||'[]');}catch{}if(!parts.length)return '';const images=renderKnockoutDeck(parts);if(!images)return '';const details=parts.slice(0,3).map((part,i)=>'<div><strong>Combo '+(i+1)+':</strong> '+E([part.blade,part.ratchet,part.bit].filter(Boolean).join(' · '))+'</div>').join('');return '<div class="bx-round-deck-toggle" data-round-deck-toggle tabindex="0" role="button" aria-label="Click deck images to show details for 6 seconds" title="Click deck images to view details for 6 seconds">'+images+'<div class="bx-round-deck-details" data-round-deck-details aria-hidden="true">'+details+'</div></div>';};
+   const renderBracketDeck=deck=>{let parts=[];try{parts=Array.isArray(deck)?deck:JSON.parse(deck||'[]');}catch{}if(!parts.length)return '';const images=renderKnockoutDeck(parts);if(!images)return '';const details=parts.slice(0,3).map((part,i)=>'<div><strong>Combo '+(i+1)+':</strong> '+E(tournamentDeckComboName(part))+'</div>').join('');return '<div class="bx-round-deck-toggle" data-round-deck-toggle tabindex="0" role="button" aria-label="Click deck images to show details for 6 seconds" title="Click deck images to view details for 6 seconds">'+images+'<div class="bx-round-deck-details" data-round-deck-details aria-hidden="true">'+details+'</div></div>';};
    const third=knockout.filter(m=>stageOf(m.round_name)==='third');
    const main=knockout.filter(m=>stageOf(m.round_name)!=='third');
    const finalMatch=main.filter(m=>stageOf(m.round_name)==='final').sort((a,b)=>(b.match_date||'').localeCompare(a.match_date||''))[0];
