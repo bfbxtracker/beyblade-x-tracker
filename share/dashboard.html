@@ -335,6 +335,7 @@ tr,td,th{border-color:#26394A!important}
 .group-deck-popover .group-deck-combo{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .tournament-group-card{position:relative}
 .tournament-group-card>.tournament-blader-chip{position:relative}
+.group-deck-popover.group-deck-popover-up{order:-1;margin:2px 0 6px}
 .group-deck-popover strong{color:#7DC8F7}
 .tournament-group-card>.tournament-blader-chip{position:relative}
 @media(max-width:560px){
@@ -2706,6 +2707,8 @@ document.addEventListener('click',e=>{
  if(!parts.length)return;
  const popup=document.createElement('div');
  popup.className='group-deck-popover';
+ const playerRows=[...row.parentElement.querySelectorAll(':scope > .tournament-blader-chip')];
+ if(playerRows[playerRows.length-1]===row)popup.classList.add('group-deck-popover-up');
  popup.innerHTML=parts.map((part,i)=>{if(isCxDeckPart(part)){const c=cxDeckFields(part),lines=[c.lockChip&&'Lock Chip: '+c.lockChip,c.mainBlade&&'Main Blade: '+c.mainBlade,c.overBlade&&'Over Blade: '+c.overBlade,c.metalBlade&&'Metal Blade: '+c.metalBlade,c.assistBlade&&'Assist Blade: '+c.assistBlade,c.ratchet&&'Ratchet: '+c.ratchet,c.bit&&'Bit: '+c.bit].filter(Boolean);return '<div class="group-deck-combo group-deck-cx-combo"><strong>Combo '+(i+1)+': CX Bey</strong><div class="group-deck-cx-lines">'+lines.map(line=>'<span>'+E(line)+'</span>').join('')+'</div></div>';}return '<div class="group-deck-combo"><strong>Combo '+(i+1)+':</strong> '+E(tournamentDeckComboName(part))+'</div>';}).join('');
  row.appendChild(popup);
  window.setTimeout(()=>{if(popup.isConnected)popup.remove();},6000);
