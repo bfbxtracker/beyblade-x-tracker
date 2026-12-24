@@ -313,6 +313,10 @@ tr,td,th{border-color:#26394A!important}
  left:8px;
  right:8px;
  top:calc(100% + 5px);
+ width:auto;
+ min-width:0;
+ max-width:calc(100% - 16px);
+ box-sizing:border-box;
  padding:9px 11px;
  border:1px solid #43BEC6;
  border-radius:8px;
@@ -321,7 +325,11 @@ tr,td,th{border-color:#26394A!important}
  box-shadow:0 8px 24px rgba(0,0,0,.55);
  font-size:11px;
  line-height:1.5;
+ white-space:normal;
+ overflow-wrap:anywhere;
+ word-break:normal;
 }
+.group-deck-popover>div{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:normal}
 .group-deck-popover strong{color:#7DC8F7}
 .tournament-group-card>.tournament-blader-chip{position:relative}
 @media(max-width:560px){
