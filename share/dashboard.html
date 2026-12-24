@@ -238,6 +238,7 @@ tr,td,th{border-color:#26394A!important}
  flex-direction:row;
  align-items:center;
  justify-content:space-between;
+ flex-wrap:wrap;
  box-sizing:border-box;
  width:100%;
  min-width:0;
@@ -308,14 +309,13 @@ tr,td,th{border-color:#26394A!important}
 #tournamentTabContent .group-deck-toggle .bx-match-blade-only{width:27px;height:27px}
 #tournamentTabContent .group-deck-toggle .bx-match-blade-only img{width:100%;height:100%;object-fit:cover}
 .group-deck-popover{
- position:absolute;
- z-index:30;
- left:8px;
- right:8px;
- top:calc(100% + 5px);
- width:auto;
+ position:static;
+ display:block;
+ flex:0 0 100%;
+ width:100%;
  min-width:0;
- max-width:calc(100% - 16px);
+ max-width:100%;
+ margin:6px 0 2px;
  box-sizing:border-box;
  padding:9px 11px;
  border:1px solid #43BEC6;
@@ -334,7 +334,7 @@ tr,td,th{border-color:#26394A!important}
 .group-deck-popover .group-deck-cx-lines span{display:block;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:break-word}
 .group-deck-popover .group-deck-combo{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .tournament-group-card{position:relative}
-.tournament-group-card>.tournament-blader-chip{position:static}
+.tournament-group-card>.tournament-blader-chip{position:relative}
 .group-deck-popover strong{color:#7DC8F7}
 .tournament-group-card>.tournament-blader-chip{position:relative}
 @media(max-width:560px){
