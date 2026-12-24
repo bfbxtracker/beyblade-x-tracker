@@ -4101,7 +4101,18 @@ async function loadApprovedViewers(){
  $('viewerList').innerHTML=table(['Name','Email','Added','Action'],(rows||[]).map(v=>row([E(v.full_name),E(v.email),E((v.created_at||'').slice(0,10)),`<button class="small danger" data-remove-viewer="${E(v.id)}">Remove</button>`])));
 }
 $('registrationSettingsForm')?.addEventListener('submit',async e=>{e.preventDefault();try{await saveRegistrationSettings();banner('Registration details saved.','success');}catch(err){banner('Could not save registration details: '+err.message,'error');}});
-$('registrationToggle')?.addEventListener('click',async()=>{try{await saveRegistrationSettings(!activeRegistrationSettings?.is_open);banner(activeRegistrationSettings?.is_open?'Registration is now open.':'Registration is now closed.','success');}catch(err){banner('Could not change registration status: '+err.message,'error');}});
+$('registrationToggle')?.addEventListener('click',async()=>{
+ const opening=!activeRegistrationSettings?.is_open;
+ try{
+  if(opening){
+   const closes=$('registrationCloses');
+   const deadline=new Date('2026-12-25T01:00:00+06:00');
+   if(closes&&(!closes.value||new Date(closes.value).getTime()<=Date.now()))closes.value='2026-12-25T01:00';
+  }
+  await saveRegistrationSettings(opening);
+  banner(opening?'Registration reopened. Deadline: 25 December 2026, 1:00 AM Bangladesh time.':'Registration is now closed.','success');
+ }catch(err){banner('Could not change registration status: '+err.message,'error');}
+});
 $('markTournamentEnded')?.addEventListener('click',async()=>{
  if(!isAdmin||!activeRegistrationSettings?.tournament_id||!activeRegistrationSettings?.registration_started||activeRegistrationSettings?.is_ended)return;
  if(!confirm('Mark '+(activeRegistrationSettings.tournament_name||'this tournament')+' as ended? The tournament deck creator will disappear from Blader Profiles and all tournament decks will remain locked. This does not delete registrations or decks.'))return;
