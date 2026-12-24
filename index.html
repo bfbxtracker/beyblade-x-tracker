@@ -3114,7 +3114,7 @@ function renderTournamentTab(){
  const isRiseChampionship=/beyfans\s*x\s*rise/i.test(t.name||'');
  const isXLegends=/beyfans\s*x\s*legends/i.test(t.name||'');
  const tournamentSettings=activeRegistrationSettings?.tournament_id===id?activeRegistrationSettings:null;
- const tournamentHasStarted=tournamentSettings?(!isTournamentDeckCreationOpen(tournamentSettings)):false;
+ const tournamentHasStarted=hasTournamentReachedScheduledStart(tournamentSettings);
  const restrictedTabs=['table','bracket'];
  if(!isAdmin&&!tournamentHasStarted&&restrictedTabs.includes(selectedTournamentTab))selectedTournamentTab='groups';
  document.querySelectorAll('[data-tournament-tab]').forEach(b=>{
@@ -3744,6 +3744,11 @@ function renderProfileTournamentDeckPicker(slot,part,selected=''){
  const none=part==='ratchet'?'<button type="button" class="blade-option '+(!selected?'active':'')+'" data-profile-tournament-deck-value="" data-slot="'+slot+'" data-part="'+part+'"><span><strong>No Ratchet</strong><small>Leave this slot blank</small></span></button>':'';
  $(id+'Count').textContent=items.length+(part==='ratchet'?1:0)+' '+cap+'s shown';
  $(id+'Options').innerHTML=none+items.map(x=>{const value=part==='bit'?x.code:x.name,title=part==='bit'?x.code+' — '+x.name:x.name,sub=part==='blade'?x.series:cap;return '<button type="button" class="blade-option '+(value===selected?'active':'')+'" data-profile-tournament-deck-value="'+E(value)+'" data-slot="'+slot+'" data-part="'+part+'"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="'+E(x.image)+'" alt="'+E(title)+'"><span><strong>'+E(title)+'</strong><small>'+E(sub)+'</small></span></button>';}).join('')||none||'<div class="empty">No matching '+cap+'s.</div>';
+}
+function hasTournamentReachedScheduledStart(settings){
+ if(!settings?.event_date||!settings?.event_start_time||settings.is_ended)return false;
+ const start=new Date(settings.event_date+'T'+String(settings.event_start_time).slice(0,8)+'+06:00');
+ return Number.isFinite(start.getTime())&&Date.now()>=start.getTime();
 }
 function isTournamentDeckCreationOpen(settings){
  if(!settings||settings.is_ended)return false;
@@ -4884,7 +4889,7 @@ document.addEventListener('click',async e=>{
 const tournamentCard=e.target.closest('[data-open-tournament]');if(tournamentCard){openTournamentWorkspace(tournamentCard.dataset.openTournament);return;}
 const bracketView=e.target.closest('[data-bracket-view]');if(bracketView){const mode=bracketView.dataset.bracketView;document.querySelectorAll('[data-bracket-view]').forEach(b=>b.classList.toggle('active',b===bracketView));document.querySelectorAll('[data-bracket-panel]').forEach(p=>p.classList.toggle('hide',p.dataset.bracketPanel!==mode));saveNavigationState();return;}
 const tableGroup=e.target.closest('[data-table-group]');if(tableGroup){selectedTableGroup=tableGroup.dataset.tableGroup;renderTournamentTab();saveNavigationState();return;}
-const tournamentTab=e.target.closest('[data-tournament-tab]');if(tournamentTab){const restricted=['table','bracket'].includes(tournamentTab.dataset.tournamentTab),settings=activeRegistrationSettings?.tournament_id===selectedTournamentId?activeRegistrationSettings:null,started=settings?!isTournamentDeckCreationOpen(settings):false;if(restricted&&!isAdmin&&!started){banner('Table and Bracket will be available when the tournament starts.','info');return;}selectedTournamentTab=tournamentTab.dataset.tournamentTab;renderTournamentTab();saveNavigationState();return;}
+const tournamentTab=e.target.closest('[data-tournament-tab]');if(tournamentTab){const restricted=['table','bracket'].includes(tournamentTab.dataset.tournamentTab),settings=activeRegistrationSettings?.tournament_id===selectedTournamentId?activeRegistrationSettings:null,started=hasTournamentReachedScheduledStart(settings);if(restricted&&!isAdmin&&!started){banner('Table and Bracket will be available when the tournament starts.','info');return;}selectedTournamentTab=tournamentTab.dataset.tournamentTab;renderTournamentTab();saveNavigationState();return;}
 if(e.target.closest('#backToTournaments')){$('tournamentWorkspace').classList.add('hide');$('tournamentDirectory').classList.remove('hide');selectedTournamentId=null;selectedTournamentTab='groups';saveNavigationState();return;}
 
 const removeParticipant=e.target.closest('[data-remove-participant]');if(removeParticipant&&isAdmin){if(!confirm('Remove this player from the tournament? Their Blader profile and other tournament history will remain. Their tournament registration will also be cleared, so they can register again.'))return;try{await removeTournamentParticipantById(removeParticipant.dataset.removeParticipant);const keep=$('tournamentManagerSelect').value;await loadAll(true);$('tournamentManagerSelect').value=keep;renderTournamentManager();banner('Player removed from this tournament. They can register again.','success');}catch(err){banner('Could not remove participant: '+err.message,'error');}return;}
