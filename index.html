@@ -3201,10 +3201,12 @@ function renderTournamentTab(){
  const tournamentSettings=activeRegistrationSettings?.tournament_id===id?activeRegistrationSettings:null;
  const tournamentHasStarted=hasTournamentReachedScheduledStart(tournamentSettings);
  const restrictedTabs=['table','bracket','matches'];
- if(!isAdmin&&!tournamentHasStarted&&restrictedTabs.includes(selectedTournamentTab))selectedTournamentTab='groups';
+ const hideBracketForXLegends=isXLegends;
+ if((hideBracketForXLegends&&selectedTournamentTab==='bracket')||(!isAdmin&&!tournamentHasStarted&&restrictedTabs.includes(selectedTournamentTab)))selectedTournamentTab='groups';
  document.querySelectorAll('[data-tournament-tab]').forEach(b=>{
   const restricted=restrictedTabs.includes(b.dataset.tournamentTab);
-  b.classList.toggle('hide',restricted&&!isAdmin&&!tournamentHasStarted);
+  const hiddenForXLegends=hideBracketForXLegends&&b.dataset.tournamentTab==='bracket';
+  b.classList.toggle('hide',hiddenForXLegends||(restricted&&!isAdmin&&!tournamentHasStarted));
   b.classList.toggle('active',b.dataset.tournamentTab===selectedTournamentTab);
  });
  const groups=data.tournament_groups.filter(g=>g.tournament_id===id).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)||a.name.localeCompare(b.name));
