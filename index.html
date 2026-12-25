@@ -3201,7 +3201,7 @@ function renderTournamentTab(){
  const tournamentSettings=activeRegistrationSettings?.tournament_id===id?activeRegistrationSettings:null;
  const tournamentHasStarted=hasTournamentReachedScheduledStart(tournamentSettings);
  const restrictedTabs=['table','bracket','matches'];
- const hideBracketForXLegends=isXLegends;
+ const hideBracketForXLegends=isXLegends&&!isAdmin;
  if((hideBracketForXLegends&&selectedTournamentTab==='bracket')||(!isAdmin&&!tournamentHasStarted&&restrictedTabs.includes(selectedTournamentTab)))selectedTournamentTab='groups';
  document.querySelectorAll('[data-tournament-tab]').forEach(b=>{
   const restricted=restrictedTabs.includes(b.dataset.tournamentTab);
