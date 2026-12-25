@@ -65,33 +65,40 @@ body.restricted-admin [data-delete],body.restricted-admin [data-delete-group],bo
 .tournament-group-player-link{color:#7DC8F7;cursor:pointer}
 .tournament-group-player-link:hover{color:#A6DDFF;text-decoration:underline}
 .tournament-group-player-name{color:#fff;cursor:default}
-/* Force group player-name styling above the site's generic button/theme rules. */
-#tournamentWorkspace #tournamentTabContent .tournament-group-card .tournament-group-player-list>.tournament-group-player-link{
- color:#7DC8F7!important;
+/* Individual player-name chips: black fill with a subtle glowing blue/cyan outline. */
+#tournamentWorkspace #tournamentTabContent .tournament-group-card .tournament-group-player-list>.tournament-group-player-link,
+#tournamentWorkspace #tournamentTabContent .tournament-group-card .tournament-group-player-list>.tournament-group-player-name{
+ display:inline-flex!important;
+ align-items:center!important;
+ min-height:34px!important;
+ padding:5px 10px!important;
+ border:1px solid rgba(67,190,198,.68)!important;
+ border-radius:7px!important;
+ background:#030708!important;
+ background-color:#030708!important;
+ box-shadow:0 0 4px rgba(67,190,198,.28),inset 0 0 5px rgba(67,190,198,.08)!important;
+ font-size:14px!important;
  font-weight:900!important;
- background:transparent!important;
- background-color:transparent!important;
- border:0!important;
- box-shadow:none!important;
- padding:0!important;
+ line-height:1.35!important;
+ text-align:left!important;
  text-shadow:none!important;
  -webkit-appearance:none;
  appearance:none;
 }
+#tournamentWorkspace #tournamentTabContent .tournament-group-card .tournament-group-player-list>.tournament-group-player-link{
+ color:#7DC8F7!important;
+ cursor:pointer!important;
+}
 #tournamentWorkspace #tournamentTabContent .tournament-group-card .tournament-group-player-list>.tournament-group-player-link:hover,
 #tournamentWorkspace #tournamentTabContent .tournament-group-card .tournament-group-player-list>.tournament-group-player-link:focus-visible{
  color:#A6DDFF!important;
- text-decoration:underline!important;
+ border-color:#7DC8F7!important;
+ box-shadow:0 0 7px rgba(125,200,247,.48),inset 0 0 6px rgba(67,190,198,.12)!important;
+ text-decoration:none!important;
 }
 #tournamentWorkspace #tournamentTabContent .tournament-group-card .tournament-group-player-list>.tournament-group-player-name{
  color:#fff!important;
- font-weight:900!important;
- background:transparent!important;
- background-color:transparent!important;
- border:0!important;
- box-shadow:none!important;
- padding:0!important;
- text-shadow:none!important;
+ cursor:default!important;
 }
 .bx-standing-drag{display:inline-flex;align-items:center;gap:8px;cursor:default}.bx-standing-drag[draggable="true"]{cursor:default}.bx-standing-drag.is-dragging{opacity:.4}.bx-standing-drag.drag-over{outline:1px dashed #43BEF5;outline-offset:4px;border-radius:3px}.bx-drag-grip{display:inline-block;color:#43BEF5;font-size:18px;line-height:1;cursor:grab;opacity:1;user-select:none;-webkit-user-drag:element;touch-action:none}.bx-drag-grip:active{cursor:grabbing}
 .player-identity{display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;line-height:1.22;vertical-align:middle}.player-viewer-name{font-size:1em;font-weight:850;color:var(--blue)}.player-blader-name{font-size:.9em;font-weight:800;color:var(--muted)}.bx-bracket-player-identity{display:inline-flex;align-items:baseline;gap:5px;flex-wrap:wrap;line-height:1.2}.bx-bracket-blader-name{font-size:13px;font-weight:800;color:var(--fg)}.bx-bracket-real-name{font-size:10px;font-weight:400;color:var(--muted);opacity:.9}.bx-bracket-player-link{font-size:13px;font-weight:800}.player-link:hover{text-decoration:underline;background:transparent}.profile-head{display:flex;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:16px}.avatar{width:62px;height:62px;border-radius:18px;background:linear-gradient(145deg,#e8f2ff,#D8E9FF);display:grid;place-items:center;color:#1555a1;font-size:24px;font-weight:900}.profile-stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:14px 0}.profile-stat{border:1px solid var(--border);border-radius:12px;padding:12px;background:#f8fbff}.profile-stat b{display:block;font-size:22px;color:#15375f}.profile-stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px}.hero-actions{display:flex;gap:8px;flex-wrap:wrap;z-index:1}.hero-actions button{background:#fff;color:#1454a3;border-color:#fff}.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
