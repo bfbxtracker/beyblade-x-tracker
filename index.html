@@ -497,6 +497,14 @@ h1,h2,h3,h4,h5,h6,.brand,.hero-kicker,.stat-value{font-family:Inter,Arial,Helvet
 .bx-round-heading-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .bx-round-heading-tools span{font-size:11px;color:#7DC8F7;font-weight:600;margin-right:4px}
 .bx-round-fixture-form{border:1px dashed rgba(125,200,247,.55);border-radius:9px;padding:12px;margin:12px 0;background:rgba(8,18,22,.65)}
+.bx-round-add-fixture-dropdown{margin:10px 0 4px;border:1px solid rgba(67,190,198,.35);border-radius:8px;background:rgba(3,10,12,.72);overflow:hidden}
+.bx-round-add-fixture-dropdown>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 13px;color:#7DC8F7;font-weight:800;cursor:pointer;list-style:none;user-select:none}
+.bx-round-add-fixture-dropdown>summary::-webkit-details-marker{display:none}
+.bx-round-add-fixture-dropdown>summary:hover{color:#A6DDFF;background:rgba(67,190,198,.07)}
+.bx-round-add-fixture-chevron{font-size:18px;line-height:1;transition:transform .18s ease}
+.bx-round-add-fixture-dropdown[open]>.bx-round-add-fixture-chevron{transform:rotate(180deg)}
+.bx-round-add-fixture-dropdown[open]>.bx-round-fixture-form{margin:0;border:0;border-top:1px solid rgba(67,190,198,.25);border-radius:0;background:rgba(8,18,22,.65)}
+
 .bx-round-fixture-form-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .bx-round-fixture-sides{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:start}
 .bx-round-fixture-side{min-width:0;display:grid;gap:8px}
@@ -3151,7 +3159,7 @@ function renderTournamentMatchRoundManager(tid,entries,groups,matches){
    const realName1=String(data.players.find(p=>p.id===m.player1_id)?.viewer_name||'').trim(),realName2=String(data.players.find(p=>p.id===m.player2_id)?.viewer_name||'').trim();
    out+='<article class="bx-round-fixture-card"><div class="bx-round-fixture-top"><strong>Fixture '+fixtureNo+'</strong>'+(m.group_id?'<span class="tag">'+E(groups.find(g=>g.id===m.group_id)?.name||'Group')+'</span>':'')+'<span class="tag">'+(m.is_scheduled?'Scheduled':'Completed')+'</span><small>'+E(displayDate(m.match_date))+'</small></div><div class="bx-round-fixture-match"><div class="bx-round-fixture-player"><strong>'+E(pName(m.player1_id))+(realName1?' <span class="bx-fixture-real-name">('+E(realName1)+')</span>':'')+'</strong>'+deckPreview(deck1)+'</div><div class="bx-round-fixture-score">'+(m.is_scheduled?'VS':Number(m.player1_points)+' – '+Number(m.player2_points))+'</div><div class="bx-round-fixture-player"><strong>'+E(pName(m.player2_id))+(realName2?' <span class="bx-fixture-real-name">('+E(realName2)+')</span>':'')+'</strong>'+deckPreview(deck2)+'</div></div>'+(isAdmin?'<div class="button-row"><button type="button" class="small" data-round-fixture-edit="'+E(m.id)+'">Edit fixture</button><button type="button" class="small ghost" data-round-fixture-swap="'+E(m.id)+'">⇄ Exchange players</button></div>':'')+'</article>';
   });
-  if(isAdmin&&eligible.length>=2&&!roundMatches.some(m=>m.id===selectedTournamentMatchEditId))out+=renderEditor(round,null);
+  if(isAdmin&&eligible.length>=2&&!roundMatches.some(m=>m.id===selectedTournamentMatchEditId))out+='<details class="bx-round-add-fixture-dropdown"><summary><span>＋ Add fixture</span><span class="bx-round-add-fixture-chevron" aria-hidden="true">⌄</span></summary>'+renderEditor(round,null)+'</details>';
   out+='</section>';
  });
  return out;
