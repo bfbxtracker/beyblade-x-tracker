@@ -3157,7 +3157,7 @@ function renderTournamentMatchRoundManager(tid,entries,groups,matches){
  const eligible=entries.filter(e=>e.group_id&&groups.some(g=>g.id===e.group_id));
  const participantFor=pid=>entries.find(e=>e.player_id===pid);
  const deckFor=pid=>{const e=participantFor(pid);return Array.isArray(e?.deck)?e.deck:[];};
- const deckPreview=deck=>{const parts=Array.isArray(deck)?deck:[];if(!parts.length)return '<small class="muted">No tournament deck assigned</small>';const rendered=renderKnockoutDeck(parts);if(!rendered)return '<small class="muted">Deck images hidden</small>';const details=parts.slice(0,3).map((part,i)=>'<div><strong>Combo '+(i+1)+':</strong> '+E(tournamentDeckComboName(part))+'</div>').join('');return '<div class="bx-round-deck-toggle" data-round-deck-toggle tabindex="0" role="button" aria-label="Show deck details for 6 seconds" title="Click deck images to view details for 6 seconds">'+rendered+'<div class="bx-round-deck-details" data-round-deck-details aria-hidden="true">'+details+'</div></div>';};
+ const deckPreview=deck=>{const parts=Array.isArray(deck)?deck:[];if(!parts.length)return isAdmin?'<small class="muted">No tournament deck assigned</small>':'';const rendered=renderKnockoutDeck(parts);if(!rendered)return '<small class="muted">Deck images hidden</small>';const details=parts.slice(0,3).map((part,i)=>'<div><strong>Combo '+(i+1)+':</strong> '+E(tournamentDeckComboName(part))+'</div>').join('');return '<div class="bx-round-deck-toggle" data-round-deck-toggle tabindex="0" role="button" aria-label="Show deck details for 6 seconds" title="Click deck images to view details for 6 seconds">'+rendered+'<div class="bx-round-deck-details" data-round-deck-details aria-hidden="true">'+details+'</div></div>';};
  const playerOptions=selected=>'<option value="">Choose a Blader</option>'+eligible.map(e=>{const player=data.players.find(p=>p.id===e.player_id),bladerName=pName(e.player_id),realName=String(player?.viewer_name||'').trim(),groupName=groups.find(g=>g.id===e.group_id)?.name||'Group';return '<option value="'+E(e.player_id)+'" '+(e.player_id===selected?'selected':'')+'>'+E(playerOptionLabel(player||{name:bladerName}))+' · '+E(groupName)+'</option>';}).join('');
  const renderEditor=(round,m)=>{
   const editing=!!m,player1=m?.player1_id||'',player2=m?.player2_id||'';
@@ -4620,7 +4620,7 @@ document.addEventListener('change',e=>{
  const select=e.target.closest('[data-round-player-select]');if(!select)return;
  const form=select.closest('[data-round-fixture-form]'),side=select.dataset.roundPlayerSelect,tid=form?.dataset.tournamentId,pid=select.value;
  const part=data.tournament_participants.find(x=>x.tournament_id===tid&&x.player_id===pid),preview=form?.querySelector('[data-round-deck-preview="'+side+'"]');
- if(preview){const deck=Array.isArray(part?.deck)?part.deck:[];preview.innerHTML=renderKnockoutDeck(deck)||(deck.length?'<small class="muted">Registered tournament deck saved · '+deck.length+' combos</small>':'<small class="muted">No tournament deck assigned</small>');}
+ if(preview){const deck=Array.isArray(part?.deck)?part.deck:[];preview.innerHTML=renderKnockoutDeck(deck)||(deck.length?'<small class="muted">Registered tournament deck saved · '+deck.length+' combos</small>':(isAdmin?'<small class="muted">No tournament deck assigned</small>':''));}
 });
 
 document.addEventListener('submit',async e=>{
