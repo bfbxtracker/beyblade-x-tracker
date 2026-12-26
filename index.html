@@ -3261,9 +3261,13 @@ function renderTournamentTab(){
    out+=renderTournamentMatchRoundManager(id,entries,groups,matches);
   }else if(selectedTournamentTab==='bracket'){
    if(isXLegends){
-    const knockout=matches.filter(m=>!m.group_id&&m.round_name);
+    const knockout=matches.filter(m=>!m.group_id&&m.round_name&&!/group/i.test(m.round_name));
     const winnerOf=m=>Number(m.player1_points)>Number(m.player2_points)?m.player1_id:Number(m.player2_points)>Number(m.player1_points)?m.player2_id:null;
-    const byCode=code=>knockout.find(m=>String(m.notes||'').toLowerCase().includes(code.toLowerCase()));
+    // Match fixtures are created from the Matches tab with round_name + "Fixture N" notes.
+    // Resolve bracket slots from those stable fields instead of looking for M1/QF1 text in notes.
+    const bracketStageOf=name=>{const n=String(name||'').toLowerCase().replace(/[._-]/g,' ').replace(/\\s+/g,' ').trim();if(/third|3rd|bronze/.test(n))return 'third';if(/quarter|qf|last 8|top 8/.test(n))return 'quarter';if(/semi|sf|last 4|top 4/.test(n))return 'semi';if(/round of 16|round 16|r16|last 16|top 16/.test(n))return 'r16';if(/^final$|grand final|championship final/.test(n))return 'final';return 'other';};
+    const bracketFixtureNo=m=>{const hit=String(m.notes||'').match(/fixture\\s*(\\d+)/i);return hit?Number(hit[1]):null;};
+    const byCode=code=>{const stage=/^M\\d+$/i.test(code)?'r16':/^QF/i.test(code)?'quarter':/^SF/i.test(code)?'semi':/^3P$/i.test(code)?'third':'final';const number=Number(String(code).match(/\\d+/)?.[0]||1);return knockout.find(m=>bracketStageOf(m.round_name)===stage&&bracketFixtureNo(m)===number)||null;};
     const fixture=(code,seed1,seed2)=>{const m=byCode(code),p1=m?.player1_id,p2=m?.player2_id,w=m?winnerOf(m):null;return '<article class="bx-bracket-match"><div class="bx-match-code">'+code+'</div><div class="bx-tree-slot '+(w===p1?'is-winner':'')+'"><span class="bx-tree-slot-label">'+(p1?playerButton(p1,pName(p1)):E(seed1))+'</span><span class="bx-tree-slot-score">'+(m?E(m.player1_points):'')+'</span></div><div class="bx-tree-slot '+(w===p2?'is-winner':'')+'"><span class="bx-tree-slot-label">'+(p2?playerButton(p2,pName(p2)):E(seed2))+'</span><span class="bx-tree-slot-score">'+(m?E(m.player2_points):'')+'</span></div></article>';};
     const r16=[['M1','B1','C2'],['M2','D1','A4'],['M3','C1','B2'],['M4','C3','D2'],['M5','A1','C4'],['M6','A3','D4'],['M7','A2','B4'],['M8','D3','B3']];
     const qf=[['QF1','Winner M1','Winner M2'],['QF2','Winner M3','Winner M4'],['QF3','Winner M5','Winner M6'],['QF4','Winner M7','Winner M8']];
