@@ -2591,7 +2591,10 @@ img[alt="LusterDragoon"]{background:transparent!important;mix-blend-mode:normal!
 </main>
 
 <footer class="wrap footer">BFB X Tracker • Unofficial fan-made community platform. Not affiliated with Takara Tomy, Hasbro, or the Beyblade brand owners. Public data refreshes approximately every 15 seconds.</footer>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js">
+/* Shared bracket state must exist before the first tournament render. */
+const xBracketPending={};
+</script>
 <script>
 window.__bfbxAppReady=false;
 (function(){
@@ -5156,7 +5159,7 @@ setInterval(()=>{if(document.visibilityState==='visible')void loadAll().then(app
 window.__bfbxAppReady=true;document.getElementById('bfbxBootDiagnostic')?.remove();
 /* X Legends bracket drag-and-drop and score controls. */
 let xBracketDragged=null;
-const xBracketPending={};
+
 const xBracketCodeInfo=code=>{const c=String(code||'').toUpperCase();return {stage:c.startsWith('M')?'Round of 16':c.startsWith('QF')?'Quarterfinals':c.startsWith('SF')?'Semifinals':c==='3P'?'3rd Place Match':'Final',n:Number(c.match(/[0-9]+/)?.[0]||1)};};
 const xBracketMatchForCode=code=>{const {stage,n}=xBracketCodeInfo(code);return data.matches.find(m=>m.tournament_id===selectedTournamentId&&!m.group_id&&m.round_name&&!/group/i.test(m.round_name)&&((stage==='Round of 16'&&/round of 16/i.test(m.round_name))||(stage==='Quarterfinals'&&/quarter|qf/i.test(m.round_name))||(stage==='Semifinals'&&/semi|sf/i.test(m.round_name))||(stage==='Final'&&/^final$/i.test(m.round_name))||(stage==='3rd Place Match'&&/third|3rd|bronze/i.test(m.round_name)))&&Number(String(m.notes||'').match(/[0-9]+/)?.[0]||1)===n);};
 document.addEventListener('dragstart',e=>{const slot=e.target.closest('.bx-tree-slot[data-xbracket-player]');if(!slot||!isAdmin||!slot.dataset.xbracketPlayer){e.preventDefault();return;}xBracketDragged={playerId:slot.dataset.xbracketPlayer,matchId:slot.dataset.xbracketMatch,side:Number(slot.dataset.xbracketSide)};e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',JSON.stringify(xBracketDragged));slot.classList.add('bx-xbracket-dragging');});
