@@ -3351,7 +3351,7 @@ function renderTournamentTab(){
    const medalByPlayer=new Map();
    const playedMatches=matches.filter(m=>!m.is_scheduled);
    const finalMatch=playedMatches.find(m=>/final/i.test(String(m.round_name||''))&&!/semi|third|quarter/i.test(String(m.round_name||'')));
-   const thirdMatch=playedMatches.find(m=>/third[\s-]*place/i.test(String(m.round_name||'')));
+   const thirdMatch=playedMatches.find(m=>/(?:third|3rd)[\s-]*place|bronze/i.test(String(m.round_name||'')));
    const winnerOf=m=>m?(Number(m.player1_points)>Number(m.player2_points)?m.player1_id:Number(m.player2_points)>Number(m.player1_points)?m.player2_id:null):null;
    const loserOf=m=>m?(winnerOf(m)==null?null:(winnerOf(m)===m.player1_id?m.player2_id:m.player1_id)):null;
    if(finalMatch){const champion=winnerOf(finalMatch),runnerUp=loserOf(finalMatch);if(champion)medalByPlayer.set(champion,{label:'1st',kind:'gold'});if(runnerUp)medalByPlayer.set(runnerUp,{label:'2nd',kind:'silver'});}
