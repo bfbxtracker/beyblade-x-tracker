@@ -2592,8 +2592,6 @@ img[alt="LusterDragoon"]{background:transparent!important;mix-blend-mode:normal!
 
 <footer class="wrap footer">BFB X Tracker • Unofficial fan-made community platform. Not affiliated with Takara Tomy, Hasbro, or the Beyblade brand owners. Public data refreshes approximately every 15 seconds.</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js">
-/* Shared bracket state must exist before the first tournament render. */
-const xBracketPending={};
 </script>
 <script>
 window.__bfbxAppReady=false;
@@ -2621,6 +2619,9 @@ window.__bfbxAppReady=false;
 })();
 </script>
 <script type="module">
+/* Shared bracket state, available to the entire main app scope. */
+const xBracketPending={};
+
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const SUPABASE_URL='https://wlxilsrypqrscjanbsgh.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_WgbFmUFUJpz5A6YGUw5tfA_nxebIDGf';
