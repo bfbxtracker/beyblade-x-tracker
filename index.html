@@ -2880,7 +2880,7 @@ function renderMainTournamentStandings(){
    return ar-br||Number(b.points||0)-Number(a.points||0)||String(a.player_name||'').localeCompare(String(b.player_name||''));
   });
   rows.forEach(x=>{
-   const player=playerNameMarkup(x.player_id,x.player_name);
+   const player=playerNameMarkup(x.player_id,x.player_name,x.viewer_name);
    let editor='';
    if(isAdmin)editor='<div class="yearly-rank-editor"><input type="number" min="1" max="10000" step="1" inputmode="numeric" aria-label="Yearly rank for '+E(x.player_name)+'" placeholder="Rank" value="'+(x.rank==null?'':Number(x.rank))+'" data-yearly-rank-input="'+E(x.player_id)+'"><input type="number" min="0" max="1000000" step="1" inputmode="numeric" aria-label="Yearly points for '+E(x.player_name)+'" placeholder="Points" value="'+Number(x.points||0)+'" data-yearly-points-input="'+E(x.player_id)+'"><button type="button" class="standing-save-icon" data-yearly-standing-save="'+E(x.player_id)+'">SAVE</button></div>';
    const podiumRank=Number(x.rank),podiumClass=podiumRank===1?'bx-yearly-podium-gold':podiumRank===2?'bx-yearly-podium-silver':podiumRank===3?'bx-yearly-podium-bronze':'';
@@ -2907,7 +2907,7 @@ function table(headers,rows){if(!rows.length)return '<div class="empty">No recor
 function row(cells){return '<tr>'+cells.map(c=>'<td>'+c+'</td>').join('')+'</tr>';}
 function playerOptionLabel(x){const realName=String(x?.viewer_name||'').trim();return String(x?.name||'Unknown player')+(realName?' ('+realName+')':'');}
 function options(id,items,emptyLabel,selected=null){const el=$(id),old=selected===null?el.value:selected;el.innerHTML=`<option value="">${E(emptyLabel)}</option>`+items.map(x=>`<option value="${E(x.id)}">${E(items===data.players?playerOptionLabel(x):x.name)}</option>`).join('');if(items.some(x=>x.id===old))el.value=old;}
-function playerNameMarkup(id,name){const p=data.players.find(x=>x.id===id),realName=String(p?.viewer_name||'').trim();return '<span class="bx-player-name-inline"><strong class="player-blader-name">'+E(name||p?.name||'Unknown player')+'</strong>'+(realName?' <small class="player-real-name">('+E(realName)+')</small>':'')+'</span>';}
+function playerNameMarkup(id,name,viewerName=''){const p=data.players.find(x=>x.id===id),realName=String(viewerName||p?.viewer_name||'').trim();return '<span class="bx-player-name-inline"><strong class="player-blader-name">'+E(name||p?.name||'Unknown player')+'</strong>'+(realName?' <small class="player-real-name">('+E(realName)+')</small>':'')+'</span>';}
 function playerButton(id,name){const p=data.players.find(x=>x.id===id),viewer=String(p?.viewer_name||'').trim(),hasProfile=!!(p&&(p.auth_user_id||viewer||p.profile_image_url||p.team||p.location||p.notes)),isVerified=!!p?.auth_user_id;return `<button type="button" class="player-link ${hasProfile?'has-blader-profile':''} ${isVerified?'is-verified-blader':''}" data-profile="${E(id)}"><span class="player-identity"><span class="player-blader-name">${E(name||p?.name||'Unknown player')}</span>${viewer?`<small class="player-real-name">(${E(viewer)})</small>`:''}</span></button>`;}
 function groupPlayerNameMarkup(id){
  const p=data.players.find(x=>x.id===id),name=pName(id);
