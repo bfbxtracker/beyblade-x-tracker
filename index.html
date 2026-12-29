@@ -3676,19 +3676,19 @@ async function loadActiveRegistration(){
 }
 function populateRegistrationAdmin(){
  const f=$('registrationSettingsForm');if(!f||!isAdmin)return;
- const sel=$('registrationTournament'),s=activeRegistrationSettings||{};
- if(sel){const old=sel.value||s.tournament_id||'';sel.innerHTML='<option value="">Choose tournament</option>'+data.tournaments.map(t=>'<option value="'+E(t.id)+'">'+E(t.name)+'</option>').join('');sel.value=old;}
- $('registrationEventDate').value=s.event_date||'';
- $('registrationStartTime').value=s.event_start_time?String(s.event_start_time).slice(0,5):'';
- $('registrationEndTime').value=s.event_end_time?String(s.event_end_time).slice(0,5):'';
- $('registrationVenue').value=s.venue||'';
- $('registrationMapsUrl').value=s.google_maps_url||'';
- $('registrationFee').value=s.fee_details||'';
- $('registrationContact').value=s.contact_details||'';
- $('registrationCloses').value=s.closes_at?(()=>{const d=new Date(s.closes_at);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'T'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');})():'';
-  $('registrationMaxPlayers').value=s.max_players??'';
- $('registrationFormat').value=s.format_details||'';
- $('registrationExtra').value=s.extra_details||'';
+ const sel=$('registrationTournament'),s=activeRegistrationSettings||{},ended=!!s.is_ended;
+ if(sel){const old=sel.value||s.tournament_id||'';sel.innerHTML='<option value="">Choose tournament</option>'+data.tournaments.map(t=>'<option value="'+E(t.id)+'">'+E(t.name)+'</option>').join('');sel.value=ended?'':old;}
+ $('registrationEventDate').value=ended?'':s.event_date||'';
+ $('registrationStartTime').value=ended?'':s.event_start_time?String(s.event_start_time).slice(0,5):'';
+ $('registrationEndTime').value=ended?'':s.event_end_time?String(s.event_end_time).slice(0,5):'';
+ $('registrationVenue').value=ended?'':s.venue||'';
+ $('registrationMapsUrl').value=ended?'':s.google_maps_url||'';
+ $('registrationFee').value=ended?'':s.fee_details||'';
+ $('registrationContact').value=ended?'':s.contact_details||'';
+ $('registrationCloses').value=ended?'':s.closes_at?(()=>{const d=new Date(s.closes_at);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'T'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');})():'';
+  $('registrationMaxPlayers').value=ended?'':s.max_players??'';
+ $('registrationFormat').value=ended?'':s.format_details||'';
+ $('registrationExtra').value=ended?'':s.extra_details||'';
  $('registrationToggle').textContent=s.is_open?'Close registration':'Open registration';
  $('registrationToggle').classList.toggle('danger',!!s.is_open);
  const endedButton=$('markTournamentEnded');
@@ -3698,7 +3698,7 @@ function populateRegistrationAdmin(){
   endedButton.disabled=!!s.is_ended;
   endedButton.textContent=s.is_ended?'Tournament Ended':'Mark Tournament as Ended';
  }
- const regCount=Number(s.registration_count||0),maxPlayers=s.max_players==null?null:Number(s.max_players);$('registrationAdminStatus').textContent=(s.is_open?'Registration is currently open for ':'Registration is currently closed for ')+(s.tournament_name||'the selected tournament')+'. '+regCount+' registered'+(maxPlayers===null?' (no player limit).':' / '+maxPlayers+' maximum players.')+(s.closes_at?' Deadline: '+registrationDateTime(s.closes_at)+'.':'');
+ const regCount=Number(s.registration_count||0),maxPlayers=s.max_players==null?null:Number(s.max_players);$('registrationAdminStatus').textContent=ended?'The previous tournament has ended. Select a new tournament and enter its event details to prepare the next registration.':(s.is_open?'Registration is currently open for ':'Registration is currently closed for ')+(s.tournament_name||'the selected tournament')+'. '+regCount+' registered'+(maxPlayers===null?' (no player limit).':' / '+maxPlayers+' maximum players.')+(s.closes_at?' Deadline: '+registrationDateTime(s.closes_at)+'.':'');
  loadRegistrationAdminList();
 }
 let selectedRegistrationRecordsTournamentId='';
