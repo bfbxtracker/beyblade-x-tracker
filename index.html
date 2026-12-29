@@ -3677,6 +3677,7 @@ async function loadActiveRegistration(){
 function populateRegistrationAdmin(){
  const f=$('registrationSettingsForm');if(!f||!isAdmin)return;
  const sel=$('registrationTournament'),s=activeRegistrationSettings||{},ended=!!s.is_ended;
+ if(ended)selectedRegistrationRecordsTournamentId='';
  if(sel){const old=sel.value||s.tournament_id||'';sel.innerHTML='<option value="">Choose tournament</option>'+data.tournaments.map(t=>'<option value="'+E(t.id)+'">'+E(t.name)+'</option>').join('');sel.value=ended?'':old;}
  $('registrationEventDate').value=ended?'':s.event_date||'';
  $('registrationStartTime').value=ended?'':s.event_start_time?String(s.event_start_time).slice(0,5):'';
@@ -3721,11 +3722,11 @@ async function loadRegistrationAdminList(){
  if(select){
   const previous=selectedRegistrationRecordsTournamentId||select.value||'';
   select.innerHTML='<option value="">Choose a tournament</option>'+tournaments.map(t=>'<option value="'+E(t.id)+'">'+E(t.name)+'</option>').join('');
-  selectedRegistrationRecordsTournamentId=tournaments.some(t=>t.id===previous)?previous:(tournaments[0]?.id||'');
+  selectedRegistrationRecordsTournamentId=tournaments.some(t=>t.id===previous)?previous:'';
   select.value=selectedRegistrationRecordsTournamentId;
  }
  const tournamentId=select?.value||selectedRegistrationRecordsTournamentId;
- if(!tournamentId){host.innerHTML='<p class="muted">No tournaments available.</p>';return;}
+ if(!tournamentId){host.innerHTML='';return;}
  host.innerHTML='<p class="muted">Loading registration records…</p>';
  const {data:rows,error}=await sb.rpc('admin_list_tournament_registrations',{p_tournament_id:tournamentId});
  if(error){host.textContent='Could not load registrations: '+error.message;return;}
